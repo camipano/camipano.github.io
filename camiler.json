@@ -2,6 +2,20 @@
   "surum": 1,
   "camiler": [
     {
+      "camiId": "eyupsultan-bertrix",
+      "adTr": "Bertrix Eyüp Sultan Camii",
+      "adFr": "Mosquée Eyüp Sultan de Bertrix",
+      "ilce": "11836",
+      "ilceAdi": "BERTRIX",
+      "slug": "bertrix",
+      "saatDilimi": "Europe/Brussels",
+      "konum": {
+        "enlem": 49.8463,
+        "boylam": 5.2634
+      },
+      "cumaSaati": ""
+    },
+    {
       "camiId": "ulucamii-marche",
       "adTr": "Marche-en-Famenne Ulu Camii",
       "adFr": "Mosquée Ulu Camii de Marche-en-Famenne",
