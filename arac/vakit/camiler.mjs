@@ -6,11 +6,51 @@ const CAMI_ID = /^[a-z0-9][a-z0-9-]{2,39}$/;
 const ILCE = /^[0-9]{1,6}$/;
 const SLUG = /^[a-z0-9-]{1,60}$/;
 const SAAT = /^([01]\d|2[0-3]):[0-5]\d$/;
+const IBAN_BICIM = /^[A-Z]{2}[0-9]{2}[A-Z0-9]{8,30}$/;
+const BIC_BICIM = /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/;
 /** Camilere isteğe bağlı açılabilen resmî kampanya afişi kimlikleri (Ulu Camii duyurusu değil, genel Diyanet/TDV). */
 export const IZINLI_KAMPANYALAR = new Set(['tdv-yurtdisi']);
 
 const metin = (v) => typeof v === 'string' && v.trim() !== '';
 const sayi = (v) => typeof v === 'number' && Number.isFinite(v);
+
+/** ISO 7064 Mod-97 IBAN kontrol basamağı doğrulaması (yazım hatalı IBAN yayımlanmaz). */
+export function ibanGecerliMi(ham) {
+  if (typeof ham !== 'string') return false;
+  const temiz = ham.replace(/\s+/g, '').toUpperCase();
+  if (!IBAN_BICIM.test(temiz)) return false;
+  const donus = temiz.slice(4) + temiz.slice(0, 4);
+  let kalan = 0;
+  for (const ch of donus) {
+    const d = ch >= 'A' && ch <= 'Z' ? String(ch.charCodeAt(0) - 55) : ch;
+    for (const r of d) kalan = (kalan * 10 + Number(r)) % 97;
+  }
+  return kalan === 1;
+}
+
+const qrSvgGuvenli = (s) =>
+  typeof s === 'string' && s.length < 200_000 && /^<svg[\s>]/.test(s) && /<\/svg>\s*$/.test(s)
+  && !/<\s*(script|foreignObject|iframe|image|use|a)\b/i.test(s) && !/\son\w+\s*=/i.test(s) && !/(href|xlink)/i.test(s);
+
+function bagisDogrula(b, etiket) {
+  if (!b || typeof b !== 'object' || Array.isArray(b)) throw new Error(`${etiket}: bagis nesne olmalı`);
+  if (!ibanGecerliMi(b.iban)) throw new Error(`${etiket}: bagis.iban geçersiz (${String(b.iban)})`);
+  if (!metin(b.hesapAdi) || b.hesapAdi.trim().length > 70) throw new Error(`${etiket}: bagis.hesapAdi 1–70 karakter olmalı`);
+  const bic = b.bic === undefined ? '' : b.bic;
+  if (typeof bic !== 'string' || (bic !== '' && !BIC_BICIM.test(bic.replace(/\s+/g, '').toUpperCase()))) {
+    throw new Error(`${etiket}: bagis.bic boş ya da geçerli BIC olmalı`);
+  }
+  const banka = b.banka === undefined ? '' : b.banka;
+  if (typeof banka !== 'string') throw new Error(`${etiket}: bagis.banka metin olmalı`);
+  if (!qrSvgGuvenli(b.qr)) throw new Error(`${etiket}: bagis.qr güvensiz ya da geçersiz SVG`);
+  return {
+    iban: b.iban.trim(),
+    bic: bic.replace(/\s+/g, '').toUpperCase(),
+    banka: banka.trim(),
+    hesapAdi: b.hesapAdi.trim(),
+    qr: b.qr,
+  };
+}
 
 function camiDogrula(c, sira) {
   const ad = `camiler[${sira}]`;
@@ -35,10 +75,12 @@ function camiDogrula(c, sira) {
       return k;
     });
   }
+  const bagis = c.bagis !== undefined ? bagisDogrula(c.bagis, `${ad} (${c.camiId})`) : undefined;
   return {
     camiId: c.camiId, adTr: c.adTr, adFr: c.adFr, ilce: c.ilce, ilceAdi: c.ilceAdi, slug: c.slug,
     saatDilimi: c.saatDilimi, konum: { enlem: c.konum.enlem, boylam: c.konum.boylam }, cumaSaati: c.cumaSaati,
     ...(kampanyalar.length > 0 ? { kampanyalar } : {}),
+    ...(bagis !== undefined ? { bagis } : {}),
   };
 }
 

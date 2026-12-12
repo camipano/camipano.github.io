@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { camilerOku } from '../camiler.mjs';
+import { camilerOku, ibanGecerliMi } from '../camiler.mjs';
 
 const cami = (ek = {}) => ({
   camiId: 'ornek-cami', adTr: 'Örnek Cami', adFr: 'Mosquée Exemple', ilce: '12345', ilceAdi: 'ORNEK', slug: 'ornek',
@@ -67,4 +67,17 @@ test('kampanyalar: isteğe bağlı izinli dizi; tanınmayan ya da yinelenen kamp
   assert.throws(() => camilerOku(dosya([cami({ kampanyalar: 'tdv-yurtdisi' })])), /kampanyalar dizi/);
   assert.throws(() => camilerOku(dosya([cami({ kampanyalar: ['bilinmeyen'] })])), /tanınmayan kampanya/);
   assert.throws(() => camilerOku(dosya([cami({ kampanyalar: ['tdv-yurtdisi', 'tdv-yurtdisi'] })])), /yinelenen kampanya/);
+});
+
+test('bagis: geçerli IBAN (Mod-97) ve güvenli QR kabul edilir; hatalı IBAN veya güvensiz QR reddedilir', () => {
+  assert.equal(ibanGecerliMi('BE68 5390 0754 7034'), true);
+  assert.equal(ibanGecerliMi('BE69 5390 0754 7034'), false);
+  const qr = '<svg viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/></svg>';
+  const [c] = camilerOku(dosya([cami({ bagis: { iban: 'BE68 5390 0754 7034', hesapAdi: 'Ornek Cami ASBL', qr } })]));
+  assert.equal(c.bagis.iban, 'BE68 5390 0754 7034');
+  assert.equal(c.bagis.bic, '');
+  assert.equal(c.bagis.banka, '');
+  assert.throws(() => camilerOku(dosya([cami({ bagis: { iban: 'BE00 0000 0000 0000', hesapAdi: 'X', qr } })])), /bagis\.iban/);
+  assert.throws(() => camilerOku(dosya([cami({ bagis: { iban: 'BE68 5390 0754 7034', hesapAdi: '', qr } })])), /bagis\.hesapAdi/);
+  assert.throws(() => camilerOku(dosya([cami({ bagis: { iban: 'BE68 5390 0754 7034', hesapAdi: 'X', qr: '<svg onload="x()"></svg>' } })])), /bagis\.qr/);
 });

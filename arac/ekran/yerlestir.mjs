@@ -220,19 +220,35 @@ export function akisUret(siteAkis, eski, { kampanyalar = [], afisOzetleri = {} }
 
 /** Sitenin bilgi.json'undan platform camisi bilgi akışı: camiden bağımsız `diniGunler` ve (varsa) beyaz listeli resmî
  *  Diyanet/TDV `vakifHizmetleri` korunur; Ulu Camii'ye özgü bütün alanlar (`iletisim`, `bagis`/IBAN, `karekodlar`, `vaaz`)
- *  açıkça sıfırlanır. Dinî günler ve vakıf hizmetleri değişmediyse eski metin korunur. */
-export function bilgiUret(siteBilgi, eski) {
+ *  sıfırlanır. Caminin camiler.json'da kendi doğrulanmış `bagis` kaydı varsa (ve Ulu Camii IBAN'ı değilse) yalnız o yazılır. */
+export function bilgiUret(siteBilgi, eski, { bagis = null } = {}) {
   const site = jsonOku(siteBilgi, 'bilgi.json');
   if (!nesne(site)) throw new Error('bilgi.json: nesne bekleniyor');
   const diniGunler = diniGunleriTemizle(site.diniGunler, 'bilgi.json', { hicriZorunlu: true });
   const vakifHizmetleri = site.vakifHizmetleri === undefined ? undefined : vakifHizmetleriTemizle(site.vakifHizmetleri, 'bilgi.json');
+  let camiBagis = null;
+  if (bagis !== null && bagis !== undefined) {
+    if (!nesne(bagis) || typeof bagis.iban !== 'string' || typeof bagis.hesapAdi !== 'string' || !qrSvgGuvenliMi(bagis.qr)) {
+      throw new Error('bilgi.json: cami bagis kaydı geçersiz');
+    }
+    const siteIban = nesne(site.bagis) && typeof site.bagis.iban === 'string' ? site.bagis.iban.replace(/\s+/g, '').toUpperCase() : '';
+    const camiIban = bagis.iban.replace(/\s+/g, '').toUpperCase();
+    if (siteIban && camiIban === siteIban) throw new Error('bilgi.json: platform camisi referans caminin IBAN bilgisini kullanamaz');
+    camiBagis = {
+      iban: bagis.iban,
+      bic: typeof bagis.bic === 'string' ? bagis.bic : '',
+      banka: typeof bagis.banka === 'string' ? bagis.banka : '',
+      hesapAdi: bagis.hesapAdi,
+      qr: bagis.qr,
+    };
+  }
   if (typeof eski === 'string') {
     try {
       const e = JSON.parse(eski);
       if (
         nesne(e)
         && e.iletisim === null
-        && e.bagis === null
+        && isDeepStrictEqual(e.bagis, camiBagis)
         && Array.isArray(e.karekodlar)
         && e.karekodlar.length === 0
         && e.vaaz === null
@@ -244,7 +260,7 @@ export function bilgiUret(siteBilgi, eski) {
   return JSON.stringify({
     ...(typeof site.derleme === 'string' ? { derleme: site.derleme } : {}),
     iletisim: null,
-    bagis: null,
+    bagis: camiBagis,
     karekodlar: [],
     vaaz: null,
     diniGunler,
@@ -408,7 +424,7 @@ export async function yerlestir({ paket, kok, camiler }) {
     hedefler.set(`${dizin}/sw.js`, Buffer.from(swUret(p.sw, surum), 'utf8'));
     hedefler.set(`${dizin}/icerik.json`, Buffer.from(icerikUret(p.icerik, eskiOku('icerik.json')), 'utf8'));
     hedefler.set(`${dizin}/akis.json`, Buffer.from(akisUret(p.akis, eskiOku('akis.json'), { kampanyalar: c.kampanyalar ?? [], afisOzetleri }), 'utf8'));
-    hedefler.set(`${dizin}/bilgi.json`, Buffer.from(bilgiUret(p.bilgi, eskiOku('bilgi.json')), 'utf8'));
+    hedefler.set(`${dizin}/bilgi.json`, Buffer.from(bilgiUret(p.bilgi, eskiOku('bilgi.json'), { bagis: c.bagis ?? null }), 'utf8'));
   }
 
   // Değişenler (bayt farkı); eski yazı tipleri ve afişlerden paketle gelmeyenler silinecek.

@@ -711,3 +711,16 @@ test('yerlestir: afis/*.svg ve kampanyalar seçili caminin akis.json dosyasına 
   await assert.rejects(yerlestir({ paket: paketEksik, kok: kok2, camiler: camilerOku(readFileSync(join(kok2, 'camiler.json'), 'utf8')) }), /afis\/tdv-yurtdisi\.svg/);
   assert.deepEqual(agac(kok2), once2);
 });
+
+test('bilgiUret: caminin kendi bagis kaydı yazılır; referans caminin IBAN bilgisini kopyalamak reddedilir', () => {
+  const site = okuFikstur('bilgi.json');
+  const siteJson = JSON.parse(site);
+  const qr = '<svg viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/></svg>';
+  const kendiBagis = { iban: 'BE68 5390 0754 7034', bic: '', banka: '', hesapAdi: 'Ornek Cami ASBL', qr };
+  const cikti = bilgiUret(site, null, { bagis: kendiBagis });
+  const j = JSON.parse(cikti);
+  assert.deepEqual(j.bagis, kendiBagis);
+  assert.equal(j.iletisim, null);
+  assert.equal(bilgiUret(site, cikti, { bagis: kendiBagis }), cikti);
+  assert.throws(() => bilgiUret(site, null, { bagis: { ...kendiBagis, iban: siteJson.bagis.iban } }), /referans caminin IBAN/);
+});
