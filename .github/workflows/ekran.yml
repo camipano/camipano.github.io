@@ -61,6 +61,7 @@ jobs:
             _site/dist/ekran/butce.json
             _site/dist/ekran/fonts
             _site/dist/ekran/afis
+            _site/dist/ekran/gorsel
           if-no-files-found: error
           overwrite: true
           retention-days: 1
@@ -113,9 +114,9 @@ jobs:
           git config user.email "camipano-ekran@users.noreply.github.com"
           # Yerleştirmenin değiştirdiği yollar (yazılan + silinen); liste boşsa yayımlanacak bir şey yoktur.
           if [ ! -s c/.ekran-yazilan ]; then echo "itildi=0" >> "$GITHUB_OUTPUT"; echo "değişiklik yok"; exit 0; fi
-          # Yalnız yerleştirmenin yazdığı yollar: ekran/{ekran.js,ekran.css,butce.json,fonts/<güvenli ad>,afis/<güvenli>.svg} ve c/<id>/ altındaki beş dosya
+          # Yalnız yerleştirmenin yazdığı yollar: ekran/{ekran.js,ekran.css,butce.json,fonts/<güvenli ad>,afis/<güvenli>.svg,gorsel/<güvenli>.webp} ve c/<id>/ altındaki beş dosya
           # (<id> referans cami olamaz; kök ekran/bilgi.json yasaklıdır); `.`/`..` bölümleri ve .git reddedilir.
-          izinli='^(ekran/(ekran\.js|ekran\.css|butce\.json|fonts/[A-Za-z0-9][A-Za-z0-9._-]*|afis/[A-Za-z0-9][A-Za-z0-9._-]*\.svg)|c/[a-z0-9][a-z0-9-]{2,39}/(index\.html|sw\.js|icerik\.json|akis\.json|bilgi\.json))$'
+          izinli='^(ekran/(ekran\.js|ekran\.css|butce\.json|fonts/[A-Za-z0-9][A-Za-z0-9._-]*|afis/[A-Za-z0-9][A-Za-z0-9._-]*\.svg|gorsel/[A-Za-z0-9][A-Za-z0-9._-]*\.webp)|c/[a-z0-9][a-z0-9-]{2,39}/(index\.html|sw\.js|icerik\.json|akis\.json|bilgi\.json))$'
           yasakli='^c/ulucamii-marche/'
           while IFS= read -r yol || [ -n "$yol" ]; do
             [ -n "$yol" ] || continue

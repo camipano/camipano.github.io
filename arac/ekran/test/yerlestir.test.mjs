@@ -724,3 +724,32 @@ test('bilgiUret: caminin kendi bagis kaydı yazılır; referans caminin IBAN bil
   assert.equal(bilgiUret(site, cikti, { bagis: kendiBagis }), cikti);
   assert.throws(() => bilgiUret(site, null, { bagis: { ...kendiBagis, iban: siteJson.bagis.iban } }), /referans caminin IBAN/);
 });
+
+test('yerlestir: gorsel/*.webp kopyalanır, SW sürümüne girer, eskisi silinir; sahte WebP reddedilir', async () => {
+  const sahteWebp = (etiket) => Buffer.concat([Buffer.from('RIFF\x10\x00\x00\x00WEBP'), Buffer.from(etiket.padEnd(8, '0'))]);
+  const paket = paketKopyala();
+  mkdirSync(join(paket, 'gorsel'), { recursive: true });
+  writeFileSync(join(paket, 'gorsel', 'vakif-kuyu.webp'), sahteWebp('V1'));
+  const camiler = [REFERANS, cami({ camiId: 'deneme-a' })];
+  const kok = kokKur(camiler);
+  mkdirSync(join(kok, 'ekran', 'gorsel'), { recursive: true });
+  writeFileSync(join(kok, 'ekran', 'gorsel', 'eski.webp'), sahteWebp('OLD'));
+  const s1 = await yerlestir({ paket, kok, camiler: camilerOku(readFileSync(join(kok, 'camiler.json'), 'utf8')) });
+  assert.ok(s1.yazilan.includes('ekran/gorsel/vakif-kuyu.webp'));
+  assert.deepEqual(s1.silinen, ['ekran/gorsel/eski.webp']);
+  const sw1 = readFileSync(join(kok, 'c/deneme-a/sw.js'), 'utf8');
+  // Görsel içeriği değişince SW sürümü de değişir
+  writeFileSync(join(paket, 'gorsel', 'vakif-kuyu.webp'), sahteWebp('V2'));
+  const s2 = await yerlestir({ paket, kok, camiler: camilerOku(readFileSync(join(kok, 'camiler.json'), 'utf8')) });
+  assert.ok(s2.yazilan.includes('ekran/gorsel/vakif-kuyu.webp'));
+  assert.ok(s2.yazilan.includes('c/deneme-a/sw.js'));
+  assert.notEqual(readFileSync(join(kok, 'c/deneme-a/sw.js'), 'utf8'), sw1);
+  // Geçersiz (RIFF/WEBP olmayan) dosya reddedilir ve kök bozulmaz
+  const paketBozuk = paketKopyala();
+  mkdirSync(join(paketBozuk, 'gorsel'), { recursive: true });
+  writeFileSync(join(paketBozuk, 'gorsel', 'kotu.webp'), Buffer.from('not-a-webp-payload-12345'));
+  const kok2 = kokKur(camiler);
+  const once2 = agac(kok2);
+  await assert.rejects(yerlestir({ paket: paketBozuk, kok: kok2, camiler: camilerOku(readFileSync(join(kok2, 'camiler.json'), 'utf8')) }), /geçersiz WebP/);
+  assert.deepEqual(agac(kok2), once2);
+});

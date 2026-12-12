@@ -24,6 +24,7 @@ const SURUM = /^[0-9a-f]{16}$/;
 /** Yayın adımındaki yol süzgeciyle uyumlu: harf/rakam başlar, `..` içermez. */
 const FONT_ADI = /^[A-Za-z0-9](?!.*\.\.)[A-Za-z0-9._-]*$/;
 const AFIS_ADI = /^[A-Za-z0-9](?!.*\.\.)[A-Za-z0-9._-]*\.svg$/;
+const GORSEL_ADI = /^[A-Za-z0-9](?!.*\.\.)[A-Za-z0-9._-]*\.webp$/;
 const VAKIF_SIMGELER = new Set(['yurtdisi', 'kuyu', 'kurban', 'bdv']);
 const IZINLI_VAKIF_ALANLAR = new Set(['tdv.org', 'www.tdv.org', 'bagis.tdv.org', 'diyanet.be', 'www.diyanet.be', 'bagis.diyanet.be']);
 const KAMPANYA_TANIMLARI = {
@@ -120,6 +121,11 @@ const afisSvgGuvenliMi = (s) =>
   typeof s === 'string' && s.length > 0 && s.length < 500_000 && /^<svg[\s>]/.test(s.trimStart()) && /<\/svg>\s*$/.test(s)
   && !/<\s*(script|foreignObject|iframe|image|a)\b/i.test(s) && !/\son\w+\s*=/i.test(s)
   && !/(?:xlink:)?href\s*=\s*["']\s*(?!#)/i.test(s) && !/javascript:|data:/i.test(s) && !/url\(\s*['"]?\s*(?!#)/i.test(s);
+
+const webpGuvenliMi = (b) =>
+  Buffer.isBuffer(b) && b.length >= 16 && b.length <= 500_000
+  && b.subarray(0, 4).toString('ascii') === 'RIFF'
+  && b.subarray(8, 12).toString('ascii') === 'WEBP';
 
 /** Beyaz listeyle Diyanet/TDV/BDV hayır hizmetlerini doğrular; yabancı/camiye özgü alan adları reddedilir. */
 function vakifHizmetleriTemizle(liste, ad) {
@@ -340,6 +346,18 @@ function paketOku(paket) {
       return [e.name, b];
     }).sort((a, b) => (a[0] < b[0] ? -1 : 1));
   }
+  const gorselDizin = join(paket, 'gorsel');
+  let gorseller = [];
+  if (existsSync(gorselDizin)) {
+    if (!statSync(gorselDizin).isDirectory()) throw new Error('paket: gorsel dizin olmalı');
+    gorseller = readdirSync(gorselDizin, { withFileTypes: true }).map((e) => {
+      if (!e.isFile()) throw new Error(`gorsel/ içinde dosya olmayan girdi: ${e.name}`);
+      if (!GORSEL_ADI.test(e.name)) throw new Error(`gorsel/ içinde güvensiz dosya adı: ${e.name}`);
+      const b = readFileSync(join(gorselDizin, e.name));
+      if (!webpGuvenliMi(b)) throw new Error(`gorsel/ içinde geçersiz WebP: ${e.name}`);
+      return [e.name, b];
+    }).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  }
   return {
     index: dosya('index.html').toString('utf8'),
     ekranJs: dosya('ekran.js'),
@@ -351,6 +369,7 @@ function paketOku(paket) {
     butce,
     fontlar,
     afisler,
+    gorseller,
   };
 }
 
@@ -396,6 +415,8 @@ export async function yerlestir({ paket, kok, camiler }) {
   ]);
   const fontlar = p.fontlar.map(([ad, bayt]) => [`ekran/fonts/${ad}`, bayt]);
   for (const [yol, bayt] of fontlar) hedefler.set(yol, bayt);
+  const gorseller = p.gorseller.map(([ad, bayt]) => [`ekran/gorsel/${ad}`, bayt]);
+  for (const [yol, bayt] of gorseller) hedefler.set(yol, bayt);
   const afisOzetleri = {};
   for (const [ad, bayt] of p.afisler) {
     hedefler.set(`ekran/afis/${ad}`, bayt);
@@ -411,9 +432,9 @@ export async function yerlestir({ paket, kok, camiler }) {
     }
     const dizin = `c/${c.camiId}`;
     const index = sayfaUret(p.index, c);
-    // Cami sürümü: motor + yazı tipleri + SW şablonu + o caminin sayfası + kapsam yolu. Veri akışları girmez.
+    // Cami sürümü: motor + yazı tipleri + paylaşılan görseller + SW şablonu + o caminin sayfası + kapsam yolu. Veri akışları girmez.
     const surum = surumHesapla([
-      ['ekran/ekran.js', p.ekranJs], ['ekran/ekran.css', p.ekranCss], ...fontlar,
+      ['ekran/ekran.js', p.ekranJs], ['ekran/ekran.css', p.ekranCss], ...fontlar, ...gorseller,
       ['sw.js', p.sw], ['index.html', index], ['kapsam', `/${dizin}/`],
     ]);
     const eskiOku = (ad) => {
@@ -447,6 +468,13 @@ export async function yerlestir({ paket, kok, camiler }) {
     for (const e of readdirSync(afisKok, { withFileTypes: true })) {
       const yol = `ekran/afis/${e.name}`;
       if (e.isFile() && AFIS_ADI.test(e.name) && !hedefler.has(yol)) silinecek.push(yol);
+    }
+  }
+  const gorselKok = yolu(kok, 'ekran/gorsel');
+  if (existsSync(gorselKok) && statSync(gorselKok).isDirectory()) {
+    for (const e of readdirSync(gorselKok, { withFileTypes: true })) {
+      const yol = `ekran/gorsel/${e.name}`;
+      if (e.isFile() && GORSEL_ADI.test(e.name) && !hedefler.has(yol)) silinecek.push(yol);
     }
   }
 

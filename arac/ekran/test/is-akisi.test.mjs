@@ -180,7 +180,7 @@ test('derle: ekran-paket yüklenir; yalnız ekran dosyaları, eksik dosyada hata
   // aynı ada yeniden yükleme (yeniden koşu) çakışmaz; paket bir günden uzun saklanmaz
   assert.match(yukle, /^\s*overwrite: true$/m);
   assert.match(yukle, /^\s*retention-days: 1$/m);
-  for (const d of ['index.html', 'ekran.js', 'ekran.css', 'sw.js', 'akis.json', 'icerik.json', 'bilgi.json', 'butce.json', 'fonts', 'afis']) {
+  for (const d of ['index.html', 'ekran.js', 'ekran.css', 'sw.js', 'akis.json', 'icerik.json', 'bilgi.json', 'butce.json', 'fonts', 'afis', 'gorsel']) {
     assert.match(yukle, new RegExp(`^\\s*_site/dist/ekran/${d}$`, 'm'), d);
   }
   assert.doesNotMatch(yukle, /vakitler\.json/);
@@ -217,7 +217,7 @@ test('yayın adımı: yalnız doğrulanmış yolları tek tek ekler; rebase + 3 
   assert.match(yayin, /if \[ ! -s c\/\.ekran-yazilan \].*itildi=0/s);
   // yol süzgeci: ekran/{ekran.js,ekran.css,butce.json,fonts/<güvenli ad>,afis/<güvenli>.svg} ya da c/<id>/ altındaki beş dosya (<id> referans cami değil);
   // `.`/`..` bölümleri, `.git` ve başka her şey reddedilir
-  assert.ok(yayin.includes(String.raw`izinli='^(ekran/(ekran\.js|ekran\.css|butce\.json|fonts/[A-Za-z0-9][A-Za-z0-9._-]*|afis/[A-Za-z0-9][A-Za-z0-9._-]*\.svg)|c/[a-z0-9][a-z0-9-]{2,39}/(index\.html|sw\.js|icerik\.json|akis\.json|bilgi\.json))$'`), 'izinli yol deseni');
+  assert.ok(yayin.includes(String.raw`izinli='^(ekran/(ekran\.js|ekran\.css|butce\.json|fonts/[A-Za-z0-9][A-Za-z0-9._-]*|afis/[A-Za-z0-9][A-Za-z0-9._-]*\.svg|gorsel/[A-Za-z0-9][A-Za-z0-9._-]*\.webp)|c/[a-z0-9][a-z0-9-]{2,39}/(index\.html|sw\.js|icerik\.json|akis\.json|bilgi\.json))$'`), 'izinli yol deseni');
   assert.ok(yayin.includes(String.raw`yasakli='^c/ulucamii-marche/'`), 'referans cami yasağı');
   assert.match(yayin, /\[\[ ! "\$yol" =~ \$izinli \]\] \|\| \[\[ "\$yol" == \*\.\.\* \]\]/);
   assert.match(yayin, /git add -A -- "\$yol"/);
@@ -305,7 +305,7 @@ function suzgecKabul(yollar) {
 
 test('yayın yol süzgeci (bash, gerçek satırlar): yalnız izinli yollar geçer; . / .. / .git bölümleri, referans cami ve ekran/ altındaki başka dosyalar reddedilir', { skip: BASH_YOK }, () => {
   const IYI = [
-    'ekran/ekran.js', 'ekran/ekran.css', 'ekran/butce.json', 'ekran/fonts/a.woff2', 'ekran/fonts/Inter-Bold.woff2', 'ekran/fonts/a.b_c-1.woff2', 'ekran/afis/tdv-yurtdisi.svg',
+    'ekran/ekran.js', 'ekran/ekran.css', 'ekran/butce.json', 'ekran/fonts/a.woff2', 'ekran/fonts/Inter-Bold.woff2', 'ekran/fonts/a.b_c-1.woff2', 'ekran/afis/tdv-yurtdisi.svg', 'ekran/gorsel/vakif-kuyu.webp',
     'c/deneme-a/index.html', 'c/deneme-a/sw.js', 'c/deneme-a/icerik.json', 'c/deneme-a/akis.json', 'c/deneme-a/bilgi.json', 'c/x-yz/akis.json', 'c/ulucamii-marche2/index.html',
   ];
   const KOTU = [
@@ -313,6 +313,7 @@ test('yayın yol süzgeci (bash, gerçek satırlar): yalnız izinli yollar geçe
     'ekran/ekranxjs', 'ekran/ekran.jsx', 'ekran/ekran.js/x', 'ekran/fonts', 'ekran/fonts/', 'ekran/fonts/.', 'ekran/fonts/..', 'ekran/fonts/.git', 'ekran/fonts/.x',
     'ekran/fonts/a..b', 'ekran/fonts/a/b', 'ekran/fonts/a/../b', 'ekran/fonts/a b', 'ekran/.git/fonts/a.woff2',
     'ekran/afis', 'ekran/afis/', 'ekran/afis/a.png', 'ekran/afis/a.js', 'ekran/afis/.a.svg', 'ekran/afis/a..b.svg', 'ekran/afis/alt/a.svg',
+    'ekran/gorsel', 'ekran/gorsel/', 'ekran/gorsel/a.svg', 'ekran/gorsel/a.js', 'ekran/gorsel/.a.webp', 'ekran/gorsel/a..b.webp', 'ekran/gorsel/alt/a.webp',
     'c/ulucamii-marche/index.html', 'c/ulucamii-marche/sw.js', 'c/ulucamii-marche/icerik.json', 'c/ulucamii-marche/akis.json', 'c/ulucamii-marche/bilgi.json', 'c/ulucamii-marche/vakitler.json',
     'c/x/../y', 'c/x/index.html', 'c/deneme-a/../ulucamii-marche/index.html', 'c/deneme-a/./index.html', 'c/.git/index.html', 'c/.ekran-yazilan', 'c/../index.html',
     'c/deneme-a/vakitler.json', 'c/deneme-a/sub/index.html', 'c/deneme-a/index.htmlx', 'c/Deneme/index.html', 'c//index.html', 'c/deneme-a', 'c/deneme-a/',
