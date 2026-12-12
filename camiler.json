@@ -13,7 +13,10 @@
         "enlem": 49.8463,
         "boylam": 5.2634
       },
-      "cumaSaati": ""
+      "cumaSaati": "",
+      "kampanyalar": [
+        "tdv-yurtdisi"
+      ]
     },
     {
       "camiId": "ulucamii-marche",

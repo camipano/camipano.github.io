@@ -23,6 +23,21 @@ const YER_TUTUCU = '@@EKRAN_SURUM@@';
 const SURUM = /^[0-9a-f]{16}$/;
 /** Yayın adımındaki yol süzgeciyle uyumlu: harf/rakam başlar, `..` içermez. */
 const FONT_ADI = /^[A-Za-z0-9](?!.*\.\.)[A-Za-z0-9._-]*$/;
+const AFIS_ADI = /^[A-Za-z0-9](?!.*\.\.)[A-Za-z0-9._-]*\.svg$/;
+const VAKIF_SIMGELER = new Set(['yurtdisi', 'kuyu', 'kurban', 'bdv']);
+const IZINLI_VAKIF_ALANLAR = new Set(['tdv.org', 'www.tdv.org', 'bagis.tdv.org', 'diyanet.be', 'www.diyanet.be', 'bagis.diyanet.be']);
+const KAMPANYA_TANIMLARI = {
+  'tdv-yurtdisi': {
+    id: 'kampanya-tdv-yurtdisi',
+    afis: 'tdv-yurtdisi.svg',
+    baslangic: '2026-01-01',
+    son: '2027-12-31',
+    gorselOran: 1080 / 1620,
+    hedef: [],
+    tr: { baslik: 'TDV Yurt Dışı Hizmetleri', metin: 'Su kuyusu, kurban ve insani yardım · Bilgi' },
+    fr: { baslik: 'TDV · Actions humanitaires', metin: 'Puits d’eau, sacrifice et aide · Infos' },
+  },
+};
 /** Şablonun #ekran-veri anahtarları: sayfa verisi bunlardan yeniden kurulur (ilce şablonda olmayabilir: eski iskelet). */
 const VERI_ANAHTARLARI = ['cami', 'vakit', 'gps', 'cumaSaati', 'ilce'];
 /** Şablon sınaması için uydurma geçerli cami: cami listesi boş ya da yalnız referans olsa da şablonlar doğrulanır. */
@@ -97,6 +112,62 @@ export function sayfaUret(indexHtml, cami) {
 const DINI_TURLER = new Set(['kandil', 'bayram', 'gun']);
 const TARIH_ISO = /^\d{4}-\d{2}-\d{2}$/;
 
+const qrSvgGuvenliMi = (s) =>
+  typeof s === 'string' && s.length < 200_000 && /^<svg[\s>]/.test(s) && /<\/svg>\s*$/.test(s)
+  && !/<\s*(script|foreignObject|iframe|image|use|a)\b/i.test(s) && !/\son\w+\s*=/i.test(s) && !/(href|xlink)/i.test(s);
+
+const afisSvgGuvenliMi = (s) =>
+  typeof s === 'string' && s.length > 0 && s.length < 500_000 && /^<svg[\s>]/.test(s.trimStart()) && /<\/svg>\s*$/.test(s)
+  && !/<\s*(script|foreignObject|iframe|image|a)\b/i.test(s) && !/\son\w+\s*=/i.test(s)
+  && !/(?:xlink:)?href\s*=\s*["']\s*(?!#)/i.test(s) && !/javascript:|data:/i.test(s) && !/url\(\s*['"]?\s*(?!#)/i.test(s);
+
+/** Beyaz listeyle Diyanet/TDV/BDV hayır hizmetlerini doğrular; yabancı/camiye özgü alan adları reddedilir. */
+function vakifHizmetleriTemizle(liste, ad) {
+  if (!Array.isArray(liste)) throw new Error(`${ad}: vakifHizmetleri dizi olmalı`);
+  return liste.map((v, i) => {
+    if (!nesne(v)) throw new Error(`${ad}: vakifHizmetleri[${i}] nesne olmalı`);
+    if (typeof v.id !== 'string' || v.id.trim() === '') throw new Error(`${ad}: vakifHizmetleri[${i}].id geçersiz`);
+    if (!VAKIF_SIMGELER.has(v.simge)) throw new Error(`${ad}: vakifHizmetleri[${i}].simge geçersiz`);
+    if (!nesne(v.ad) || typeof v.ad.tr !== 'string' || typeof v.ad.fr !== 'string') throw new Error(`${ad}: vakifHizmetleri[${i}].ad geçersiz`);
+    if (!nesne(v.aciklama) || typeof v.aciklama.tr !== 'string' || typeof v.aciklama.fr !== 'string') throw new Error(`${ad}: vakifHizmetleri[${i}].aciklama geçersiz`);
+    if (typeof v.alan !== 'string' || v.alan.trim() === '') throw new Error(`${ad}: vakifHizmetleri[${i}].alan geçersiz`);
+    let u;
+    try { u = new URL(v.adres); } catch { throw new Error(`${ad}: vakifHizmetleri[${i}].adres geçersiz`); }
+    if (u.protocol !== 'https:' || !IZINLI_VAKIF_ALANLAR.has(u.hostname.toLowerCase())) {
+      throw new Error(`${ad}: vakifHizmetleri[${i}].adres izinli Diyanet/TDV alanında değil (${u.hostname})`);
+    }
+    if (!qrSvgGuvenliMi(v.qr)) throw new Error(`${ad}: vakifHizmetleri[${i}].qr güvensiz`);
+    return {
+      id: v.id,
+      simge: v.simge,
+      ad: { tr: v.ad.tr, fr: v.ad.fr },
+      aciklama: { tr: v.aciklama.tr, fr: v.aciklama.fr },
+      alan: v.alan,
+      adres: v.adres,
+      qr: v.qr,
+    };
+  });
+}
+
+function kampanyaDuyurulariKur(kampanyalar, afisOzetleri) {
+  if (!Array.isArray(kampanyalar) || kampanyalar.length === 0) return [];
+  return kampanyalar.map((k) => {
+    const t = KAMPANYA_TANIMLARI[k];
+    if (!t) throw new Error(`akis.json: tanınmayan kampanya (${String(k)})`);
+    const ozet = afisOzetleri && afisOzetleri[t.afis];
+    return {
+      id: t.id,
+      baslangic: t.baslangic,
+      son: t.son,
+      gorsel: ozet ? `/ekran/afis/${t.afis}?v=${ozet}` : `/ekran/afis/${t.afis}`,
+      gorselOran: t.gorselOran,
+      hedef: t.hedef.slice(),
+      tr: { baslik: t.tr.baslik, metin: t.tr.metin },
+      fr: { baslik: t.fr.baslik, metin: t.fr.metin },
+    };
+  });
+}
+
 /** Beyaz listeyle dinî gün girdisini doğrular ve yalnız izinli alanları kopyalar (Ulu Camii'ye özgü alan sızamaz). */
 function diniGunleriTemizle(liste, ad, { hicriZorunlu = false } = {}) {
   if (!Array.isArray(liste)) throw new Error(`${ad}: diniGunler dizi olmalı`);
@@ -117,21 +188,23 @@ function diniGunleriTemizle(liste, ad, { hicriZorunlu = false } = {}) {
   });
 }
 
-/** Sitenin akis.json'undan caminin akışı: `ayar` ve varsa `diniGunler` siteden, `duyurular` HER ZAMAN boş (Ulu Camii
- *  duyurusu sızmaz). Eski dosyanın ayarı + dinî günleri aynı ve duyurusu boşsa eski metin aynen döner. */
-export function akisUret(siteAkis, eski) {
+/** Sitenin akis.json'undan caminin akışı: `ayar` ve varsa `diniGunler` siteden, `duyurular` varsayılan olarak boş
+ *  (Ulu Camii duyurusu asla sızmaz); caminin `kampanyalar` listesi doluysa yalnız izinli resmî Diyanet/TDV afiş
+ *  duyuruları eklenir. Eski dosyanın ayarı + dinî günleri + duyuruları aynıysa eski metin aynen döner. */
+export function akisUret(siteAkis, eski, { kampanyalar = [], afisOzetleri = {} } = {}) {
   const site = jsonOku(siteAkis, 'akis.json');
   if (!nesne(site)) throw new Error('akis.json: nesne bekleniyor');
   if (!nesne(site.ayar) || !nesne(site.ayar.slayt)) throw new Error('akis.json: ayar.slayt yok');
   if (!Array.isArray(site.duyurular)) throw new Error('akis.json: duyurular dizi olmalı');
   const diniGunler = site.diniGunler === undefined ? undefined : diniGunleriTemizle(site.diniGunler, 'akis.json');
+  const duyurular = kampanyaDuyurulariKur(kampanyalar, afisOzetleri);
   if (typeof eski === 'string') {
     try {
       const e = JSON.parse(eski);
       if (
         nesne(e)
         && Array.isArray(e.duyurular)
-        && e.duyurular.length === 0
+        && isDeepStrictEqual(e.duyurular, duyurular)
         && isDeepStrictEqual(e.ayar, site.ayar)
         && isDeepStrictEqual(e.diniGunler, diniGunler)
       ) return eski;
@@ -140,17 +213,19 @@ export function akisUret(siteAkis, eski) {
   return JSON.stringify({
     ...(typeof site.derleme === 'string' ? { derleme: site.derleme } : {}),
     ayar: site.ayar,
-    duyurular: [],
+    duyurular,
     ...(diniGunler !== undefined ? { diniGunler } : {}),
   });
 }
 
-/** Sitenin bilgi.json'undan platform camisi bilgi akışı: camiden bağımsız `diniGunler` korunur, Ulu Camii'ye özgü bütün
- *  alanlar (`iletisim`, `bagis`/IBAN, `karekodlar`, `vaaz`) açıkça sıfırlanır. Dinî günler değişmediyse eski metin korunur. */
+/** Sitenin bilgi.json'undan platform camisi bilgi akışı: camiden bağımsız `diniGunler` ve (varsa) beyaz listeli resmî
+ *  Diyanet/TDV `vakifHizmetleri` korunur; Ulu Camii'ye özgü bütün alanlar (`iletisim`, `bagis`/IBAN, `karekodlar`, `vaaz`)
+ *  açıkça sıfırlanır. Dinî günler ve vakıf hizmetleri değişmediyse eski metin korunur. */
 export function bilgiUret(siteBilgi, eski) {
   const site = jsonOku(siteBilgi, 'bilgi.json');
   if (!nesne(site)) throw new Error('bilgi.json: nesne bekleniyor');
   const diniGunler = diniGunleriTemizle(site.diniGunler, 'bilgi.json', { hicriZorunlu: true });
+  const vakifHizmetleri = site.vakifHizmetleri === undefined ? undefined : vakifHizmetleriTemizle(site.vakifHizmetleri, 'bilgi.json');
   if (typeof eski === 'string') {
     try {
       const e = JSON.parse(eski);
@@ -162,6 +237,7 @@ export function bilgiUret(siteBilgi, eski) {
         && e.karekodlar.length === 0
         && e.vaaz === null
         && isDeepStrictEqual(e.diniGunler, diniGunler)
+        && isDeepStrictEqual(e.vakifHizmetleri, vakifHizmetleri)
       ) return eski;
     } catch { /* bozuk eski dosya: yeniden üretilir */ }
   }
@@ -172,6 +248,7 @@ export function bilgiUret(siteBilgi, eski) {
     karekodlar: [],
     vaaz: null,
     diniGunler,
+    ...(vakifHizmetleri !== undefined ? { vakifHizmetleri } : {}),
   });
 }
 
@@ -235,6 +312,18 @@ function paketOku(paket) {
     return [e.name, readFileSync(join(fontDizin, e.name))];
   }).sort((a, b) => (a[0] < b[0] ? -1 : 1));
   if (fontlar.length === 0) throw new Error('fonts/ boş');
+  const afisDizin = join(paket, 'afis');
+  let afisler = [];
+  if (existsSync(afisDizin)) {
+    if (!statSync(afisDizin).isDirectory()) throw new Error('paket: afis dizin olmalı');
+    afisler = readdirSync(afisDizin, { withFileTypes: true }).map((e) => {
+      if (!e.isFile()) throw new Error(`afis/ içinde dosya olmayan girdi: ${e.name}`);
+      if (!AFIS_ADI.test(e.name)) throw new Error(`afis/ içinde güvensiz dosya adı: ${e.name}`);
+      const b = readFileSync(join(afisDizin, e.name));
+      if (!afisSvgGuvenliMi(b.toString('utf8'))) throw new Error(`afis/ içinde güvensiz SVG: ${e.name}`);
+      return [e.name, b];
+    }).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  }
   return {
     index: dosya('index.html').toString('utf8'),
     ekranJs: dosya('ekran.js'),
@@ -245,6 +334,7 @@ function paketOku(paket) {
     bilgi: dosya('bilgi.json').toString('utf8'),
     butce,
     fontlar,
+    afisler,
   };
 }
 
@@ -290,10 +380,19 @@ export async function yerlestir({ paket, kok, camiler }) {
   ]);
   const fontlar = p.fontlar.map(([ad, bayt]) => [`ekran/fonts/${ad}`, bayt]);
   for (const [yol, bayt] of fontlar) hedefler.set(yol, bayt);
+  const afisOzetleri = {};
+  for (const [ad, bayt] of p.afisler) {
+    hedefler.set(`ekran/afis/${ad}`, bayt);
+    afisOzetleri[ad] = createHash('sha256').update(bayt).digest('hex').slice(0, 8);
+  }
 
   const atlanan = [];
   for (const c of liste) {
     if (REFERANS_CAMILER.includes(c.camiId)) { atlanan.push(c.camiId); continue; }
+    for (const k of c.kampanyalar ?? []) {
+      const afis = KAMPANYA_TANIMLARI[k]?.afis;
+      if (afis && !afisOzetleri[afis]) throw new Error(`paket eksik: afis/${afis} (${c.camiId} kampanyası: ${k})`);
+    }
     const dizin = `c/${c.camiId}`;
     const index = sayfaUret(p.index, c);
     // Cami sürümü: motor + yazı tipleri + SW şablonu + o caminin sayfası + kapsam yolu. Veri akışları girmez.
@@ -308,11 +407,11 @@ export async function yerlestir({ paket, kok, camiler }) {
     hedefler.set(`${dizin}/index.html`, Buffer.from(index, 'utf8'));
     hedefler.set(`${dizin}/sw.js`, Buffer.from(swUret(p.sw, surum), 'utf8'));
     hedefler.set(`${dizin}/icerik.json`, Buffer.from(icerikUret(p.icerik, eskiOku('icerik.json')), 'utf8'));
-    hedefler.set(`${dizin}/akis.json`, Buffer.from(akisUret(p.akis, eskiOku('akis.json')), 'utf8'));
+    hedefler.set(`${dizin}/akis.json`, Buffer.from(akisUret(p.akis, eskiOku('akis.json'), { kampanyalar: c.kampanyalar ?? [], afisOzetleri }), 'utf8'));
     hedefler.set(`${dizin}/bilgi.json`, Buffer.from(bilgiUret(p.bilgi, eskiOku('bilgi.json')), 'utf8'));
   }
 
-  // Değişenler (bayt farkı); eski yazı tiplerinden paketle gelmeyenler silinecek.
+  // Değişenler (bayt farkı); eski yazı tipleri ve afişlerden paketle gelmeyenler silinecek.
   const yazilacak = [];
   for (const [yol, bayt] of hedefler) {
     const y = yolu(kok, yol);
@@ -325,6 +424,13 @@ export async function yerlestir({ paket, kok, camiler }) {
     for (const e of readdirSync(fontKok, { withFileTypes: true })) {
       const yol = `ekran/fonts/${e.name}`;
       if (e.isFile() && FONT_ADI.test(e.name) && !hedefler.has(yol)) silinecek.push(yol);
+    }
+  }
+  const afisKok = yolu(kok, 'ekran/afis');
+  if (existsSync(afisKok) && statSync(afisKok).isDirectory()) {
+    for (const e of readdirSync(afisKok, { withFileTypes: true })) {
+      const yol = `ekran/afis/${e.name}`;
+      if (e.isFile() && AFIS_ADI.test(e.name) && !hedefler.has(yol)) silinecek.push(yol);
     }
   }
 

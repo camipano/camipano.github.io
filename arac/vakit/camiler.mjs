@@ -6,6 +6,8 @@ const CAMI_ID = /^[a-z0-9][a-z0-9-]{2,39}$/;
 const ILCE = /^[0-9]{1,6}$/;
 const SLUG = /^[a-z0-9-]{1,60}$/;
 const SAAT = /^([01]\d|2[0-3]):[0-5]\d$/;
+/** Camilere isteğe bağlı açılabilen resmî kampanya afişi kimlikleri (Ulu Camii duyurusu değil, genel Diyanet/TDV). */
+export const IZINLI_KAMPANYALAR = new Set(['tdv-yurtdisi']);
 
 const metin = (v) => typeof v === 'string' && v.trim() !== '';
 const sayi = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -22,9 +24,21 @@ function camiDogrula(c, sira) {
   if (c.saatDilimi !== 'Europe/Brussels') throw new Error(`${ad} (${c.camiId}): saatDilimi yalnız Europe/Brussels olabilir (${String(c.saatDilimi)})`);
   if (!c.konum || !sayi(c.konum.enlem) || !sayi(c.konum.boylam)) throw new Error(`${ad} (${c.camiId}): konum {enlem, boylam} sayı olmalı`);
   if (typeof c.cumaSaati !== 'string' || (c.cumaSaati !== '' && !SAAT.test(c.cumaSaati))) throw new Error(`${ad} (${c.camiId}): cumaSaati boş ya da SS:DD olmalı`);
+  let kampanyalar = [];
+  if (c.kampanyalar !== undefined) {
+    if (!Array.isArray(c.kampanyalar)) throw new Error(`${ad} (${c.camiId}): kampanyalar dizi olmalı`);
+    const gorulenK = new Set();
+    kampanyalar = c.kampanyalar.map((k) => {
+      if (typeof k !== 'string' || !IZINLI_KAMPANYALAR.has(k)) throw new Error(`${ad} (${c.camiId}): tanınmayan kampanya (${String(k)})`);
+      if (gorulenK.has(k)) throw new Error(`${ad} (${c.camiId}): yinelenen kampanya (${k})`);
+      gorulenK.add(k);
+      return k;
+    });
+  }
   return {
     camiId: c.camiId, adTr: c.adTr, adFr: c.adFr, ilce: c.ilce, ilceAdi: c.ilceAdi, slug: c.slug,
     saatDilimi: c.saatDilimi, konum: { enlem: c.konum.enlem, boylam: c.konum.boylam }, cumaSaati: c.cumaSaati,
+    ...(kampanyalar.length > 0 ? { kampanyalar } : {}),
   };
 }
 

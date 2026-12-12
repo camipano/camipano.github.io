@@ -58,3 +58,13 @@ test('cami nesnesi olmayan eleman hata verir', () => {
   assert.throws(() => camilerOku(dosya([null])), /nesne değil/);
   assert.throws(() => camilerOku(dosya(['x'])), /nesne değil/);
 });
+
+test('kampanyalar: isteğe bağlı izinli dizi; tanınmayan ya da yinelenen kampanya hata verir', () => {
+  const [c] = camilerOku(dosya([cami({ kampanyalar: ['tdv-yurtdisi'] })]));
+  assert.deepEqual(c.kampanyalar, ['tdv-yurtdisi']);
+  const [bos] = camilerOku(dosya([cami({ kampanyalar: [] })]));
+  assert.equal(bos.kampanyalar, undefined);
+  assert.throws(() => camilerOku(dosya([cami({ kampanyalar: 'tdv-yurtdisi' })])), /kampanyalar dizi/);
+  assert.throws(() => camilerOku(dosya([cami({ kampanyalar: ['bilinmeyen'] })])), /tanınmayan kampanya/);
+  assert.throws(() => camilerOku(dosya([cami({ kampanyalar: ['tdv-yurtdisi', 'tdv-yurtdisi'] })])), /yinelenen kampanya/);
+});

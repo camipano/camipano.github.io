@@ -650,3 +650,64 @@ test('CLI: bozuk camiler.json, eksik paket ve bilinmeyen argüman 1 ile çıkar;
   assert.equal(calistir('--paket', paket, '--kok', kok2, '--bilinmeyen', 'x').status, 1);
   assert.deepEqual(agac(kok2), once2);
 });
+
+// ---------------------------------------------------------------- vakifHizmetleri ve kampanya afişleri
+
+const VAKIF_ORNEK = {
+  id: 'tdv-yurtdisi',
+  simge: 'yurtdisi',
+  ad: { tr: 'Yurt Dışı Hizmetler', fr: 'Actions internationales' },
+  aciklama: { tr: 'İnsani yardım ve kalıcı eserler', fr: 'Aide humanitaire et œuvres durables' },
+  alan: 'tdv.org',
+  adres: 'https://tdv.org/tr-TR/faaliyetlerimiz/',
+  qr: '<svg viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/></svg>',
+};
+
+test('bilgiUret: resmî TDV/BDV vakifHizmetleri korunur, yabancı/Ulu Camii alan adı ya da güvensiz QR reddedilir', () => {
+  const temel = JSON.parse(okuFikstur('bilgi.json'));
+  const site = JSON.stringify({ ...temel, vakifHizmetleri: [{ ...VAKIF_ORNEK, ekstra: 'SIZINTI' }] });
+  const cikti = bilgiUret(site, null);
+  const j = JSON.parse(cikti);
+  assert.equal(j.iletisim, null);
+  assert.equal(j.bagis, null);
+  assert.deepEqual(j.karekodlar, []);
+  assert.equal(j.vaaz, null);
+  assert.deepEqual(j.vakifHizmetleri, [VAKIF_ORNEK]);
+  assert.ok(!cikti.includes('SIZINTI'));
+  // Aynı vakifHizmetleri ile eski metin bayt bayt korunur
+  assert.equal(bilgiUret(site, cikti), cikti);
+  // Yasaklı alan adı / güvensiz QR reddedilir
+  assert.throws(() => bilgiUret(JSON.stringify({ ...temel, vakifHizmetleri: [{ ...VAKIF_ORNEK, adres: 'https://www.ulucamii.be/' }] }), null), /izinli Diyanet\/TDV/);
+  assert.throws(() => bilgiUret(JSON.stringify({ ...temel, vakifHizmetleri: [{ ...VAKIF_ORNEK, adres: 'http://tdv.org/' }] }), null), /izinli Diyanet\/TDV/);
+  assert.throws(() => bilgiUret(JSON.stringify({ ...temel, vakifHizmetleri: [{ ...VAKIF_ORNEK, qr: '<svg onload="x()"></svg>' }] }), null), /qr güvensiz/);
+});
+
+test('yerlestir: afis/*.svg ve kampanyalar seçili caminin akis.json dosyasına eklenir, diğer camilerde duyurular boş kalır', async () => {
+  const paket = paketKopyala();
+  mkdirSync(join(paket, 'afis'), { recursive: true });
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1620"><rect width="1080" height="1620" fill="#111"/></svg>';
+  writeFileSync(join(paket, 'afis', 'tdv-yurtdisi.svg'), svg);
+  const camiler = [
+    REFERANS,
+    cami({ camiId: 'deneme-a', kampanyalar: ['tdv-yurtdisi'] }),
+    cami({ camiId: 'deneme-b', ilce: '67890', slug: 'deneme-b' }),
+  ];
+  const kok = kokKur(camiler);
+  mkdirSync(join(kok, 'ekran', 'afis'), { recursive: true });
+  writeFileSync(join(kok, 'ekran', 'afis', 'eski-kampanya.svg'), '<svg viewBox="0 0 10 10"></svg>');
+  const s = await yerlestir({ paket, kok, camiler: camilerOku(readFileSync(join(kok, 'camiler.json'), 'utf8')) });
+  assert.ok(s.yazilan.includes('ekran/afis/tdv-yurtdisi.svg'));
+  assert.deepEqual(s.silinen, ['ekran/afis/eski-kampanya.svg']);
+  const akisA = JSON.parse(readFileSync(join(kok, 'c/deneme-a/akis.json'), 'utf8'));
+  const akisB = JSON.parse(readFileSync(join(kok, 'c/deneme-b/akis.json'), 'utf8'));
+  assert.equal(akisA.duyurular.length, 1);
+  assert.equal(akisA.duyurular[0].id, 'kampanya-tdv-yurtdisi');
+  assert.match(akisA.duyurular[0].gorsel, /^\/ekran\/afis\/tdv-yurtdisi\.svg\?v=[0-9a-f]{8}$/);
+  assert.deepEqual(akisB.duyurular, []);
+  // Kampanyası olan camide ilgili afiş pakette yoksa hata verir ve kök değişmez
+  const paketEksik = paketKopyala();
+  const kok2 = kokKur(camiler);
+  const once2 = agac(kok2);
+  await assert.rejects(yerlestir({ paket: paketEksik, kok: kok2, camiler: camilerOku(readFileSync(join(kok2, 'camiler.json'), 'utf8')) }), /afis\/tdv-yurtdisi\.svg/);
+  assert.deepEqual(agac(kok2), once2);
+});
