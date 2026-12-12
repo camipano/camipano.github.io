@@ -397,30 +397,30 @@ html, body { height: 100%; overflow: hidden; background: var(--siyah); }
 .bm-vaaz .bm-d-baslik.fr { font-size: calc(var(--u) * 3.4); font-weight: 500; margin-top: calc(var(--u) * .5); }
 .bm-vaaz .tarih { font-size: calc(var(--u) * 2.8); line-height: 1.25; margin-top: calc(var(--u) * .6); }
 
-/* 5. TDV · Hayır Hizmetleri (2×2 renkli vektörel yardım görselli kartlar + dokununca büyük detay görünümü, ≥ 28 px) */
+/* 5. TDV · Hayır Hizmetleri (2×2 illüstrasyonlu TR+FR kartlar + dokununca büyük detay görünümü, ≥ 28 px) */
 .bm-vakif-not { margin: 0 0 calc(var(--u) * 1.4); }
-.bm-vakif-cami-iban { display: flex; align-items: center; width: 100%; min-height: calc(var(--u) * 8); margin-bottom: calc(var(--u) * 1.6); padding: calc(var(--u) * 1.2) calc(var(--u) * 2); border: calc(var(--u) * .4) solid var(--ana); border-radius: calc(var(--u) * 1.4); background: var(--yuzey); text-align: left; }
-.bm-vakif-cami-iban .bm-simge { width: calc(var(--u) * 5.2); height: calc(var(--u) * 5.2); margin-right: calc(var(--u) * 1.6); color: var(--ana); }
+.bm-vakif-cami-iban { display: flex; align-items: center; width: 100%; min-height: calc(var(--u) * 8); margin-bottom: calc(var(--u) * 1.4); padding: calc(var(--u) * 1.1) calc(var(--u) * 2); border: calc(var(--u) * .4) solid var(--ana); border-radius: calc(var(--u) * 1.4); background: var(--yuzey); text-align: left; }
+.bm-vakif-cami-iban .bm-simge { width: calc(var(--u) * 5); height: calc(var(--u) * 5); margin-right: calc(var(--u) * 1.5); color: var(--ana); }
 .bm-vakif-iban-metin { flex: 1; min-width: 0; display: block; }
-.bm-vakif-iban-metin .tr { font-size: calc(var(--u) * 2.95); font-weight: 700; line-height: 1.2; overflow-wrap: break-word; }
-.bm-vakif-iban-metin .fr { font-size: calc(var(--u) * 2.65); line-height: 1.2; margin-top: calc(var(--u) * .2); }
+.bm-vakif-iban-metin .tr { font-size: calc(var(--u) * 2.9); font-weight: 700; line-height: 1.18; overflow-wrap: break-word; }
+.bm-vakif-iban-metin .fr { font-size: calc(var(--u) * 2.65); line-height: 1.18; margin-top: calc(var(--u) * .18); }
 .bm-vakiflar { display: flex; flex-wrap: wrap; justify-content: space-between; }
-.bm-vakif { width: 49%; margin-bottom: calc(var(--u) * 1.8); padding: 0; border: calc(var(--u) * .35) solid var(--ana); border-radius: calc(var(--u) * 1.6); background: var(--yuzey); text-align: left; display: flex; flex-direction: column; overflow: hidden; }
-.bm-vakif-sahne { display: block; width: 100%; height: calc(var(--u) * 23); overflow: hidden; border-bottom: calc(var(--u) * .3) solid var(--ana); flex: none; }
-.bm-vakiflar.ibanli .bm-vakif-sahne { height: calc(var(--u) * 20); }
-.bm-vakif-sahne svg { display: block; width: 100%; height: 100%; }
-.bm-vakif-alt { display: flex; flex-direction: column; flex: 1; width: 100%; padding: calc(var(--u) * 1.3) calc(var(--u) * 1.4) calc(var(--u) * 1.5); }
-.bm-vakif-ad { display: block; width: 100%; margin-bottom: calc(var(--u) * 1); }
-.bm-vakif-ad .tr { font-size: calc(var(--u) * 2.9); font-weight: 700; line-height: 1.18; }
-.bm-vakif-ad .fr { font-size: calc(var(--u) * 2.65); line-height: 1.18; margin-top: calc(var(--u) * .2); }
+.bm-vakif { width: 49%; margin-bottom: calc(var(--u) * 1.6); padding: 0; border: calc(var(--u) * .35) solid var(--ana); border-radius: calc(var(--u) * 1.6); background: var(--yuzey); text-align: left; display: flex; flex-direction: column; overflow: hidden; }
+.bm-vakif-sahne { display: block; width: 100%; height: calc(var(--u) * 25.5); overflow: hidden; border-bottom: calc(var(--u) * .3) solid var(--ana); flex: none; background: var(--siyah); }
+.bm-vakiflar.ibanli .bm-vakif-sahne { height: calc(var(--u) * 23); }
+.bm-vakif-sahne img, .bm-vakif-buyuk-sahne img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bm-vakif-alt { display: flex; flex-direction: column; flex: 1; width: 100%; padding: calc(var(--u) * 1.15) calc(var(--u) * 1.35) calc(var(--u) * 1.3); }
+.bm-vakif-ad { display: block; width: 100%; margin-bottom: calc(var(--u) * .75); }
+.bm-vakif-ad .tr { font-size: calc(var(--u) * 2.85); font-weight: 700; line-height: 1.15; }
+.bm-vakif-ad .fr { font-size: calc(var(--u) * 2.65); line-height: 1.15; margin-top: calc(var(--u) * .15); }
 .bm-vakif-govde { display: flex; align-items: center; width: 100%; margin-top: auto; }
-.bm-vakif-sol { flex: 1; min-width: 0; padding-right: calc(var(--u) * 1.2); display: flex; flex-direction: column; align-items: flex-start; }
-.bm-vakif-ozet { font-size: calc(var(--u) * 2.65); font-weight: 500; line-height: 1.22; margin-bottom: calc(var(--u) * 1); overflow-wrap: break-word; }
-.bm-vakif-qr { flex: none; width: calc(var(--u) * 17); height: calc(var(--u) * 17); margin: 0; }
-.bm-vakif-alan { display: inline-block; padding: calc(var(--u) * .35) calc(var(--u) * 1.2); border-radius: calc(var(--u) * .8); background: var(--ana); color: var(--beyaz); font-size: calc(var(--u) * 2.65); font-weight: 700; line-height: 1.2; }
+.bm-vakif-sol { flex: 1; min-width: 0; padding-right: calc(var(--u) * 1.1); display: flex; flex-direction: column; align-items: flex-start; }
+.bm-vakif-ozet { display: block; font-size: calc(var(--u) * 2.65); font-weight: 600; line-height: 1.16; margin-bottom: calc(var(--u) * .35); overflow-wrap: break-word; }
+.bm-vakif-ozet-fr { display: block; font-size: calc(var(--u) * 2.65); font-weight: 400; line-height: 1.16; opacity: .88; margin-bottom: calc(var(--u) * .75); overflow-wrap: break-word; }
+.bm-vakif-qr { flex: none; width: calc(var(--u) * 16.5); height: calc(var(--u) * 16.5); margin: 0; }
+.bm-vakif-alan { display: inline-block; padding: calc(var(--u) * .3) calc(var(--u) * 1.1); border-radius: calc(var(--u) * .8); background: var(--ana); color: var(--beyaz); font-size: calc(var(--u) * 2.65); font-weight: 700; line-height: 1.18; }
 .bm-vakif-detay { display: flex; flex-direction: column; align-items: center; }
-.bm-vakif-buyuk-sahne { width: 100%; height: calc(var(--u) * 34); border: calc(var(--u) * .4) solid var(--ana); border-radius: calc(var(--u) * 1.8); overflow: hidden; margin-bottom: calc(var(--u) * 2); }
-.bm-vakif-buyuk-sahne svg { display: block; width: 100%; height: 100%; }
+.bm-vakif-buyuk-sahne { width: 100%; height: calc(var(--u) * 44); border: calc(var(--u) * .4) solid var(--ana); border-radius: calc(var(--u) * 1.8); overflow: hidden; margin-bottom: calc(var(--u) * 2); background: var(--siyah); }
 .bm-vakif-detay-metin { width: 100%; padding: calc(var(--u) * 2) calc(var(--u) * 2.4); border-left: calc(var(--u) * .8) solid var(--ana); border-radius: calc(var(--u) * 1.2); background: var(--yuzey); margin-bottom: calc(var(--u) * 2.4); }
 .bm-vakif-detay-metin .bm-d-baslik.tr { font-size: calc(var(--u) * 4); }
 .bm-vakif-detay-metin .bm-d-baslik.fr { font-size: calc(var(--u) * 3.2); font-weight: 500; margin-top: calc(var(--u) * .4); }
