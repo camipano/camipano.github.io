@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1620" role="img" aria-label="Türkiye Diyanet Vakfı Yurt Dışı Hayır Hizmetleri">
+  <defs>
+    <linearGradient id="tdv__bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d141d"/>
+      <stop offset="55%" stop-color="#121c27"/>
+      <stop offset="100%" stop-color="#0a1017"/>
+    </linearGradient>
+    <linearGradient id="tdv__ust" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8b111e"/>
+      <stop offset="55%" stop-color="#b41727"/>
+      <stop offset="100%" stop-color="#7c0e1a"/>
+    </linearGradient>
+    <linearGradient id="tdv__altin" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#c9a23f"/>
+      <stop offset="50%" stop-color="#efd47e"/>
+      <stop offset="100%" stop-color="#c9a23f"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Zemin ve dış çerçeve -->
+  <rect width="1080" height="1620" fill="url(#tdv__bg)"/>
+  <rect x="28" y="28" width="1024" height="1564" rx="24" fill="none" stroke="#d4af37" stroke-opacity="0.34" stroke-width="2.5"/>
+  <rect x="40" y="40" width="1000" height="1540" rx="18" fill="none" stroke="#d4af37" stroke-opacity="0.16" stroke-width="1.5"/>
+
+  <!-- Üst kurumsal başlık kemeri -->
+  <rect x="44" y="44" width="992" height="352" rx="16" fill="url(#tdv__ust)"/>
+  <rect x="44" y="392" width="992" height="6" fill="url(#tdv__altin)"/>
+
+  <!-- Sekiz köşeli Selçuklu yıldızı ve hilal amblemi -->
+  <g transform="translate(540, 122)" fill="none" stroke="#efd47e" stroke-width="2.6">
+    <rect x="-26" y="-26" width="52" height="52" rx="4"/>
+    <rect x="-26" y="-26" width="52" height="52" rx="4" transform="rotate(45)"/>
+    <path d="M8 -13 A14 14 0 1 0 8 13 A11 11 0 1 1 8 -13 Z" fill="#efd47e" stroke="none"/>
+  </g>
+  <line x1="210" y1="122" x2="465" y2="122" stroke="#efd47e" stroke-opacity="0.5" stroke-width="1.8"/>
+  <line x1="615" y1="122" x2="870" y2="122" stroke="#efd47e" stroke-opacity="0.5" stroke-width="1.8"/>
+
+  <!-- Başlık metinleri -->
+  <text x="540" y="196" text-anchor="middle" fill="#f3dca0" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="4">TÜRKİYE DİYANET VAKFI · TDV</text>
+  <text x="540" y="264" text-anchor="middle" fill="#ffffff" font-family="Georgia, 'Noto Serif', 'Times New Roman', serif" font-size="54" font-weight="700">Yurt Dışı Hayır Hizmetleri</text>
+  <text x="540" y="314" text-anchor="middle" fill="#f7e9c8" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="31" font-weight="500">Actions humanitaires internationales</text>
+  <text x="540" y="364" text-anchor="middle" fill="#efd47e" font-family="Georgia, 'Noto Serif', serif" font-size="23" font-style="italic">« İyilik Yeryüzünde Egemen Oluncaya Kadar »</text>
+
+  <!-- 2×2 Hizmet Kartları -->
+  <!-- 1. Sol Üst: Su Kuyuları -->
+  <g transform="translate(64, 434)">
+    <rect width="460" height="292" rx="20" fill="#172330" stroke="#d4af37" stroke-opacity="0.4" stroke-width="2"/>
+    <circle cx="230" cy="70" r="38" fill="#101a24" stroke="#efd47e" stroke-width="2"/>
+    <path d="M230 43 C230 43 210 66 210 80 A20 20 0 0 0 250 80 C250 66 230 43 230 43 Z" fill="none" stroke="#efd47e" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M220 82 A10 10 0 0 0 232 90" fill="none" stroke="#efd47e" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="230" y="150" text-anchor="middle" fill="#ffffff" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="27" font-weight="700">Bir Damla Hayat · Su Kuyusu</text>
+    <text x="230" y="186" text-anchor="middle" fill="#e5c878" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="24" font-weight="500">Puits d’eau &amp; fontaines</text>
+    <text x="230" y="232" text-anchor="middle" fill="#d7e1ea" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="22">Afrika ve Asya’da kalıcı su kuyuları</text>
+    <text x="230" y="264" text-anchor="middle" fill="#a9bacb" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="20">Forages solaires dans les régions arides</text>
+  </g>
+
+  <!-- 2. Sağ Üst: Kurban & Zekât -->
+  <g transform="translate(556, 434)">
+    <rect width="460" height="292" rx="20" fill="#172330" stroke="#d4af37" stroke-opacity="0.4" stroke-width="2"/>
+    <circle cx="230" cy="70" r="38" fill="#101a24" stroke="#efd47e" stroke-width="2"/>
+    <path d="M238 48 A20 20 0 1 0 238 92 A15 15 0 1 1 238 48 Z" fill="none" stroke="#efd47e" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M242 60 L244.5 66.5 L251 69 L244.5 71.5 L242 78 L239.5 71.5 L233 69 L239.5 66.5 Z" fill="#efd47e"/>
+    <text x="230" y="150" text-anchor="middle" fill="#ffffff" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="27" font-weight="700">Vekâletle Kurban &amp; Zekât</text>
+    <text x="230" y="186" text-anchor="middle" fill="#e5c878" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="24" font-weight="500">Sacrifice &amp; Zakât</text>
+    <text x="230" y="232" text-anchor="middle" fill="#d7e1ea" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="22">Emanetiniz mazlum coğrafyalara ulaşır</text>
+    <text x="230" y="264" text-anchor="middle" fill="#a9bacb" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="20">Vos dons confiés aux familles nécessiteuses</text>
+  </g>
+
+  <!-- 3. Sol Alt: İnsani Yardım -->
+  <g transform="translate(64, 756)">
+    <rect width="460" height="292" rx="20" fill="#172330" stroke="#d4af37" stroke-opacity="0.4" stroke-width="2"/>
+    <circle cx="230" cy="70" r="38" fill="#101a24" stroke="#efd47e" stroke-width="2"/>
+    <path d="M206 86 h48 M212 86 v-12 c0-11 8-18 18-24 c10 6 18 13 18 24 v12" fill="none" stroke="#efd47e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="230" y1="43" x2="230" y2="50" stroke="#efd47e" stroke-width="2.8" stroke-linecap="round"/>
+    <text x="230" y="150" text-anchor="middle" fill="#ffffff" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="27" font-weight="700">Acil İnsani Yardım</text>
+    <text x="230" y="186" text-anchor="middle" fill="#e5c878" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="24" font-weight="500">Aide humanitaire d’urgence</text>
+    <text x="230" y="232" text-anchor="middle" fill="#d7e1ea" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="22">Kriz bölgelerinde gıda, barınma ve destek</text>
+    <text x="230" y="264" text-anchor="middle" fill="#a9bacb" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="20">Aide alimentaire et secours solidaires</text>
+  </g>
+
+  <!-- 4. Sağ Alt: Eğitim & Kur'an -->
+  <g transform="translate(556, 756)">
+    <rect width="460" height="292" rx="20" fill="#172330" stroke="#d4af37" stroke-opacity="0.4" stroke-width="2"/>
+    <circle cx="230" cy="70" r="38" fill="#101a24" stroke="#efd47e" stroke-width="2"/>
+    <path d="M230 56 c-5-4-13-5-20-4 v28 c7-1 15 0 20 4 c5-4 13-5 20-4 V52 c-7-1-15 0-20 4 z M230 56 v28" fill="none" stroke="#efd47e" stroke-width="2.6" stroke-linejoin="round"/>
+    <text x="230" y="150" text-anchor="middle" fill="#ffffff" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="27" font-weight="700">Eğitim &amp; Kur’an-ı Kerim</text>
+    <text x="230" y="186" text-anchor="middle" fill="#e5c878" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="24" font-weight="500">Éducation &amp; don de Coran</text>
+    <text x="230" y="232" text-anchor="middle" fill="#d7e1ea" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="22">Hediyem Kur’an Olsun ve öğrenci bursu</text>
+    <text x="230" y="264" text-anchor="middle" fill="#a9bacb" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="20">Distribution de Corans et bourses d’études</text>
+  </g>
+
+  <!-- Alt Karekod Alanı -->
+  <rect x="64" y="1082" width="952" height="444" rx="22" fill="#141e29" stroke="#d4af37" stroke-opacity="0.55" stroke-width="2.2"/>
+  <text x="540" y="1132" text-anchor="middle" fill="#f3dca0" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="24" font-weight="600">Telefonunuzla okutun · Scannez avec votre téléphone</text>
+
+  <!-- Sol QR: TDV Bağış -->
+  <rect x="170" y="1170" width="260" height="260" rx="14" fill="#ffffff"/>
+  <path d="M187.93 1187.93h62.84v9.05h-62.84zM295.52 1187.93h18.01v9.05h-18.01zM349.31 1187.93h62.84v9.05h-62.84zM187.93 1196.90h9.05v9.05h-9.05zM241.72 1196.90h9.05v9.05h-9.05zM268.62 1196.90h18.01v9.05h-18.01zM304.48 1196.90h26.98v9.05h-26.98zM349.31 1196.90h9.05v9.05h-9.05zM403.10 1196.90h9.05v9.05h-9.05zM187.93 1205.86h9.05v9.05h-9.05zM205.86 1205.86h26.98v9.05h-26.98zM241.72 1205.86h9.05v9.05h-9.05zM259.66 1205.86h9.05v9.05h-9.05zM277.59 1205.86h18.01v9.05h-18.01zM331.38 1205.86h9.05v9.05h-9.05zM349.31 1205.86h9.05v9.05h-9.05zM367.24 1205.86h26.98v9.05h-26.98zM403.10 1205.86h9.05v9.05h-9.05zM187.93 1214.83h9.05v9.05h-9.05zM205.86 1214.83h26.98v9.05h-26.98zM241.72 1214.83h9.05v9.05h-9.05zM259.66 1214.83h9.05v9.05h-9.05zM277.59 1214.83h9.05v9.05h-9.05zM304.48 1214.83h35.94v9.05h-35.94zM349.31 1214.83h9.05v9.05h-9.05zM367.24 1214.83h26.98v9.05h-26.98zM403.10 1214.83h9.05v9.05h-9.05zM187.93 1223.79h9.05v9.05h-9.05zM205.86 1223.79h26.98v9.05h-26.98zM241.72 1223.79h9.05v9.05h-9.05zM259.66 1223.79h26.98v9.05h-26.98zM304.48 1223.79h9.05v9.05h-9.05zM331.38 1223.79h9.05v9.05h-9.05zM349.31 1223.79h9.05v9.05h-9.05zM367.24 1223.79h26.98v9.05h-26.98zM403.10 1223.79h9.05v9.05h-9.05zM187.93 1232.76h9.05v9.05h-9.05zM241.72 1232.76h9.05v9.05h-9.05zM259.66 1232.76h9.05v9.05h-9.05zM295.52 1232.76h35.94v9.05h-35.94zM349.31 1232.76h9.05v9.05h-9.05zM403.10 1232.76h9.05v9.05h-9.05zM187.93 1241.72h62.84v9.05h-62.84zM259.66 1241.72h9.05v9.05h-9.05zM277.59 1241.72h9.05v9.05h-9.05zM295.52 1241.72h9.05v9.05h-9.05zM313.45 1241.72h9.05v9.05h-9.05zM331.38 1241.72h9.05v9.05h-9.05zM349.31 1241.72h62.84v9.05h-62.84zM259.66 1250.69h18.01v9.05h-18.01zM286.55 1250.69h18.01v9.05h-18.01zM313.45 1250.69h26.98v9.05h-26.98zM187.93 1259.66h9.05v9.05h-9.05zM205.86 1259.66h44.91v9.05h-44.91zM286.55 1259.66h44.91v9.05h-44.91zM349.31 1259.66h44.91v9.05h-44.91zM205.86 1268.62h9.05v9.05h-9.05zM223.79 1268.62h9.05v9.05h-9.05zM313.45 1268.62h9.05v9.05h-9.05zM331.38 1268.62h9.05v9.05h-9.05zM358.28 1268.62h9.05v9.05h-9.05zM394.14 1268.62h9.05v9.05h-9.05zM187.93 1277.59h9.05v9.05h-9.05zM214.83 1277.59h18.01v9.05h-18.01zM241.72 1277.59h44.91v9.05h-44.91zM295.52 1277.59h18.01v9.05h-18.01zM322.41 1277.59h9.05v9.05h-9.05zM349.31 1277.59h9.05v9.05h-9.05zM367.24 1277.59h18.01v9.05h-18.01zM394.14 1277.59h18.01v9.05h-18.01zM187.93 1286.55h9.05v9.05h-9.05zM232.76 1286.55h9.05v9.05h-9.05zM259.66 1286.55h9.05v9.05h-9.05zM295.52 1286.55h9.05v9.05h-9.05zM322.41 1286.55h35.94v9.05h-35.94zM403.10 1286.55h9.05v9.05h-9.05zM196.90 1295.52h26.98v9.05h-26.98zM232.76 1295.52h44.91v9.05h-44.91zM304.48 1295.52h53.87v9.05h-53.87zM367.24 1295.52h9.05v9.05h-9.05zM385.17 1295.52h26.98v9.05h-26.98zM187.93 1304.48h9.05v9.05h-9.05zM223.79 1304.48h18.01v9.05h-18.01zM250.69 1304.48h18.01v9.05h-18.01zM277.59 1304.48h9.05v9.05h-9.05zM295.52 1304.48h9.05v9.05h-9.05zM331.38 1304.48h9.05v9.05h-9.05zM358.28 1304.48h9.05v9.05h-9.05zM376.21 1304.48h9.05v9.05h-9.05zM394.14 1304.48h9.05v9.05h-9.05zM187.93 1313.45h9.05v9.05h-9.05zM205.86 1313.45h9.05v9.05h-9.05zM241.72 1313.45h9.05v9.05h-9.05zM268.62 1313.45h18.01v9.05h-18.01zM304.48 1313.45h26.98v9.05h-26.98zM340.34 1313.45h44.91v9.05h-44.91zM394.14 1313.45h18.01v9.05h-18.01zM187.93 1322.41h9.05v9.05h-9.05zM205.86 1322.41h9.05v9.05h-9.05zM223.79 1322.41h9.05v9.05h-9.05zM259.66 1322.41h9.05v9.05h-9.05zM277.59 1322.41h9.05v9.05h-9.05zM295.52 1322.41h9.05v9.05h-9.05zM313.45 1322.41h9.05v9.05h-9.05zM331.38 1322.41h18.01v9.05h-18.01zM358.28 1322.41h18.01v9.05h-18.01zM403.10 1322.41h9.05v9.05h-9.05zM187.93 1331.38h9.05v9.05h-9.05zM214.83 1331.38h9.05v9.05h-9.05zM241.72 1331.38h9.05v9.05h-9.05zM259.66 1331.38h18.01v9.05h-18.01zM295.52 1331.38h18.01v9.05h-18.01zM331.38 1331.38h44.91v9.05h-44.91zM385.17 1331.38h9.05v9.05h-9.05zM259.66 1340.34h26.98v9.05h-26.98zM304.48 1340.34h9.05v9.05h-9.05zM322.41 1340.34h18.01v9.05h-18.01zM367.24 1340.34h18.01v9.05h-18.01zM187.93 1349.31h62.84v9.05h-62.84zM277.59 1349.31h44.91v9.05h-44.91zM331.38 1349.31h9.05v9.05h-9.05zM349.31 1349.31h9.05v9.05h-9.05zM367.24 1349.31h9.05v9.05h-9.05zM385.17 1349.31h26.98v9.05h-26.98zM187.93 1358.28h9.05v9.05h-9.05zM241.72 1358.28h9.05v9.05h-9.05zM259.66 1358.28h9.05v9.05h-9.05zM277.59 1358.28h18.01v9.05h-18.01zM313.45 1358.28h26.98v9.05h-26.98zM367.24 1358.28h18.01v9.05h-18.01zM187.93 1367.24h9.05v9.05h-9.05zM205.86 1367.24h26.98v9.05h-26.98zM241.72 1367.24h9.05v9.05h-9.05zM259.66 1367.24h35.94v9.05h-35.94zM322.41 1367.24h53.87v9.05h-53.87zM385.17 1367.24h26.98v9.05h-26.98zM187.93 1376.21h9.05v9.05h-9.05zM205.86 1376.21h26.98v9.05h-26.98zM241.72 1376.21h9.05v9.05h-9.05zM259.66 1376.21h26.98v9.05h-26.98zM295.52 1376.21h18.01v9.05h-18.01zM331.38 1376.21h26.98v9.05h-26.98zM367.24 1376.21h44.91v9.05h-44.91zM187.93 1385.17h9.05v9.05h-9.05zM205.86 1385.17h26.98v9.05h-26.98zM241.72 1385.17h9.05v9.05h-9.05zM259.66 1385.17h9.05v9.05h-9.05zM304.48 1385.17h26.98v9.05h-26.98zM376.21 1385.17h18.01v9.05h-18.01zM403.10 1385.17h9.05v9.05h-9.05zM187.93 1394.14h9.05v9.05h-9.05zM241.72 1394.14h9.05v9.05h-9.05zM277.59 1394.14h9.05v9.05h-9.05zM295.52 1394.14h18.01v9.05h-18.01zM331.38 1394.14h9.05v9.05h-9.05zM358.28 1394.14h26.98v9.05h-26.98zM403.10 1394.14h9.05v9.05h-9.05zM187.93 1403.10h62.84v9.05h-62.84zM259.66 1403.10h9.05v9.05h-9.05zM277.59 1403.10h9.05v9.05h-9.05zM295.52 1403.10h9.05v9.05h-9.05zM313.45 1403.10h9.05v9.05h-9.05zM340.34 1403.10h71.80v9.05h-71.80z" fill="#000000"/>
+  <text x="300" y="1466" text-anchor="middle" fill="#ffffff" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="24" font-weight="700">TDV Bağış · bagis.tdv.org</text>
+  <text x="300" y="1498" text-anchor="middle" fill="#b7c6d6" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="20">Türkiye Diyanet Vakfı</text>
+
+  <!-- Dikey ayırıcı -->
+  <line x1="540" y1="1174" x2="540" y2="1496" stroke="#d4af37" stroke-opacity="0.3" stroke-width="2"/>
+
+  <!-- Sağ QR: Belçika Diyanet Vakfı -->
+  <rect x="650" y="1170" width="260" height="260" rx="14" fill="#ffffff"/>
+  <path d="M667.93 1187.93h62.84v9.05h-62.84zM757.59 1187.93h9.05v9.05h-9.05zM775.52 1187.93h9.05v9.05h-9.05zM811.38 1187.93h9.05v9.05h-9.05zM829.31 1187.93h62.84v9.05h-62.84zM667.93 1196.90h9.05v9.05h-9.05zM721.72 1196.90h9.05v9.05h-9.05zM748.62 1196.90h9.05v9.05h-9.05zM802.41 1196.90h18.01v9.05h-18.01zM829.31 1196.90h9.05v9.05h-9.05zM883.10 1196.90h9.05v9.05h-9.05zM667.93 1205.86h9.05v9.05h-9.05zM685.86 1205.86h26.98v9.05h-26.98zM721.72 1205.86h9.05v9.05h-9.05zM739.66 1205.86h9.05v9.05h-9.05zM775.52 1205.86h9.05v9.05h-9.05zM793.45 1205.86h18.01v9.05h-18.01zM829.31 1205.86h9.05v9.05h-9.05zM847.24 1205.86h26.98v9.05h-26.98zM883.10 1205.86h9.05v9.05h-9.05zM667.93 1214.83h9.05v9.05h-9.05zM685.86 1214.83h26.98v9.05h-26.98zM721.72 1214.83h9.05v9.05h-9.05zM739.66 1214.83h26.98v9.05h-26.98zM784.48 1214.83h18.01v9.05h-18.01zM811.38 1214.83h9.05v9.05h-9.05zM829.31 1214.83h9.05v9.05h-9.05zM847.24 1214.83h26.98v9.05h-26.98zM883.10 1214.83h9.05v9.05h-9.05zM667.93 1223.79h9.05v9.05h-9.05zM685.86 1223.79h26.98v9.05h-26.98zM721.72 1223.79h9.05v9.05h-9.05zM739.66 1223.79h26.98v9.05h-26.98zM784.48 1223.79h9.05v9.05h-9.05zM811.38 1223.79h9.05v9.05h-9.05zM829.31 1223.79h9.05v9.05h-9.05zM847.24 1223.79h26.98v9.05h-26.98zM883.10 1223.79h9.05v9.05h-9.05zM667.93 1232.76h9.05v9.05h-9.05zM721.72 1232.76h9.05v9.05h-9.05zM739.66 1232.76h9.05v9.05h-9.05zM766.55 1232.76h9.05v9.05h-9.05zM784.48 1232.76h35.94v9.05h-35.94zM829.31 1232.76h9.05v9.05h-9.05zM883.10 1232.76h9.05v9.05h-9.05zM667.93 1241.72h62.84v9.05h-62.84zM739.66 1241.72h9.05v9.05h-9.05zM757.59 1241.72h9.05v9.05h-9.05zM775.52 1241.72h9.05v9.05h-9.05zM793.45 1241.72h9.05v9.05h-9.05zM811.38 1241.72h9.05v9.05h-9.05zM829.31 1241.72h62.84v9.05h-62.84zM739.66 1250.69h9.05v9.05h-9.05zM802.41 1250.69h9.05v9.05h-9.05zM667.93 1259.66h9.05v9.05h-9.05zM685.86 1259.66h44.91v9.05h-44.91zM757.59 1259.66h44.91v9.05h-44.91zM829.31 1259.66h44.91v9.05h-44.91zM667.93 1268.62h18.01v9.05h-18.01zM694.83 1268.62h9.05v9.05h-9.05zM712.76 1268.62h9.05v9.05h-9.05zM739.66 1268.62h9.05v9.05h-9.05zM766.55 1268.62h18.01v9.05h-18.01zM811.38 1268.62h9.05v9.05h-9.05zM838.28 1268.62h9.05v9.05h-9.05zM874.14 1268.62h9.05v9.05h-9.05zM667.93 1277.59h18.01v9.05h-18.01zM694.83 1277.59h35.94v9.05h-35.94zM748.62 1277.59h9.05v9.05h-9.05zM766.55 1277.59h9.05v9.05h-9.05zM793.45 1277.59h18.01v9.05h-18.01zM829.31 1277.59h9.05v9.05h-9.05zM847.24 1277.59h18.01v9.05h-18.01zM874.14 1277.59h18.01v9.05h-18.01zM667.93 1286.55h9.05v9.05h-9.05zM685.86 1286.55h9.05v9.05h-9.05zM703.79 1286.55h9.05v9.05h-9.05zM739.66 1286.55h9.05v9.05h-9.05zM775.52 1286.55h9.05v9.05h-9.05zM793.45 1286.55h44.91v9.05h-44.91zM883.10 1286.55h9.05v9.05h-9.05zM667.93 1295.52h9.05v9.05h-9.05zM685.86 1295.52h9.05v9.05h-9.05zM721.72 1295.52h9.05v9.05h-9.05zM739.66 1295.52h26.98v9.05h-26.98zM775.52 1295.52h35.94v9.05h-35.94zM820.34 1295.52h18.01v9.05h-18.01zM847.24 1295.52h9.05v9.05h-9.05zM865.17 1295.52h26.98v9.05h-26.98zM667.93 1304.48h26.98v9.05h-26.98zM748.62 1304.48h9.05v9.05h-9.05zM793.45 1304.48h9.05v9.05h-9.05zM811.38 1304.48h9.05v9.05h-9.05zM838.28 1304.48h9.05v9.05h-9.05zM856.21 1304.48h9.05v9.05h-9.05zM874.14 1304.48h9.05v9.05h-9.05zM667.93 1313.45h9.05v9.05h-9.05zM685.86 1313.45h9.05v9.05h-9.05zM703.79 1313.45h9.05v9.05h-9.05zM721.72 1313.45h9.05v9.05h-9.05zM748.62 1313.45h9.05v9.05h-9.05zM766.55 1313.45h18.01v9.05h-18.01zM793.45 1313.45h18.01v9.05h-18.01zM820.34 1313.45h44.91v9.05h-44.91zM874.14 1313.45h18.01v9.05h-18.01zM667.93 1322.41h9.05v9.05h-9.05zM694.83 1322.41h9.05v9.05h-9.05zM712.76 1322.41h9.05v9.05h-9.05zM739.66 1322.41h9.05v9.05h-9.05zM766.55 1322.41h9.05v9.05h-9.05zM811.38 1322.41h18.01v9.05h-18.01zM838.28 1322.41h18.01v9.05h-18.01zM883.10 1322.41h9.05v9.05h-9.05zM667.93 1331.38h9.05v9.05h-9.05zM685.86 1331.38h9.05v9.05h-9.05zM712.76 1331.38h18.01v9.05h-18.01zM739.66 1331.38h53.87v9.05h-53.87zM811.38 1331.38h44.91v9.05h-44.91zM865.17 1331.38h9.05v9.05h-9.05zM739.66 1340.34h26.98v9.05h-26.98zM775.52 1340.34h18.01v9.05h-18.01zM802.41 1340.34h18.01v9.05h-18.01zM847.24 1340.34h18.01v9.05h-18.01zM667.93 1349.31h62.84v9.05h-62.84zM784.48 1349.31h18.01v9.05h-18.01zM811.38 1349.31h9.05v9.05h-9.05zM829.31 1349.31h9.05v9.05h-9.05zM847.24 1349.31h9.05v9.05h-9.05zM865.17 1349.31h26.98v9.05h-26.98zM667.93 1358.28h9.05v9.05h-9.05zM721.72 1358.28h9.05v9.05h-9.05zM739.66 1358.28h18.01v9.05h-18.01zM766.55 1358.28h9.05v9.05h-9.05zM802.41 1358.28h18.01v9.05h-18.01zM847.24 1358.28h18.01v9.05h-18.01zM874.14 1358.28h18.01v9.05h-18.01zM667.93 1367.24h9.05v9.05h-9.05zM685.86 1367.24h26.98v9.05h-26.98zM721.72 1367.24h9.05v9.05h-9.05zM739.66 1367.24h9.05v9.05h-9.05zM757.59 1367.24h98.70v9.05h-98.70zM865.17 1367.24h9.05v9.05h-9.05zM667.93 1376.21h9.05v9.05h-9.05zM685.86 1376.21h26.98v9.05h-26.98zM721.72 1376.21h9.05v9.05h-9.05zM739.66 1376.21h18.01v9.05h-18.01zM766.55 1376.21h18.01v9.05h-18.01zM811.38 1376.21h26.98v9.05h-26.98zM847.24 1376.21h44.91v9.05h-44.91zM667.93 1385.17h9.05v9.05h-9.05zM685.86 1385.17h26.98v9.05h-26.98zM721.72 1385.17h9.05v9.05h-9.05zM739.66 1385.17h26.98v9.05h-26.98zM784.48 1385.17h9.05v9.05h-9.05zM802.41 1385.17h9.05v9.05h-9.05zM856.21 1385.17h18.01v9.05h-18.01zM883.10 1385.17h9.05v9.05h-9.05zM667.93 1394.14h9.05v9.05h-9.05zM721.72 1394.14h9.05v9.05h-9.05zM757.59 1394.14h9.05v9.05h-9.05zM811.38 1394.14h9.05v9.05h-9.05zM838.28 1394.14h26.98v9.05h-26.98zM883.10 1394.14h9.05v9.05h-9.05zM667.93 1403.10h62.84v9.05h-62.84zM739.66 1403.10h9.05v9.05h-9.05zM757.59 1403.10h9.05v9.05h-9.05zM775.52 1403.10h26.98v9.05h-26.98zM820.34 1403.10h71.80v9.05h-71.80z" fill="#000000"/>
+  <text x="780" y="1466" text-anchor="middle" fill="#ffffff" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="24" font-weight="700">Belçika (€) · bagis.diyanet.be</text>
+  <text x="780" y="1498" text-anchor="middle" fill="#b7c6d6" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="20">Fondation Diyanet de Belgique</text>
+
+  <!-- Alt bilgi şeridi -->
+  <text x="540" y="1564" text-anchor="middle" fill="#c7d3df" font-family="Roboto, 'Segoe UI', 'Noto Sans', Arial, sans-serif" font-size="21">Ayrıntılar: « Bilgi · Infos »  ·  Détails : « Bilgi · Infos »</text>
+</svg>

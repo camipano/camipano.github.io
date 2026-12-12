@@ -316,11 +316,11 @@ html, body { height: 100%; overflow: hidden; background: var(--siyah); }
 .bm-govde { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(var(--u) * 2.4) calc(var(--u) * 4) calc(var(--u) * 4); }
 .bm-govde .tr, .bm-govde .fr { display: block; }
 
-/* Ana sayfa: yedi büyük kutu, iki sütun (sonuncusu tam genişlik). */
+/* Ana sayfa: büyük kutular, iki sütun (tek sayıda kutuda sonuncusu tam genişlik; çift sayıda 2×2 / 2×4 simetrik). */
 .bm-izgara { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; height: 100%; margin: calc(var(--u) * -.8); }
 .bm-kutu { display: flex; flex-direction: column; align-items: center; justify-content: center; margin: calc(var(--u) * .8); padding: calc(var(--u) * 1.6); border: calc(var(--u) * .5) solid var(--ana); border-radius: calc(var(--u) * 2); background: var(--yuzey); font-size: calc(var(--u) * 3); text-align: center; }
-.bm-kutu:last-child { grid-column: 1 / -1; }
-.ekran[data-tema='koyu'] .bm-kutu, .ekran[data-tema='koyu'] .bm-satir, .ekran[data-tema='koyu'] .bm-din { background: var(--metin); }
+.bm-kutu:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ekran[data-tema='koyu'] .bm-kutu, .ekran[data-tema='koyu'] .bm-satir, .ekran[data-tema='koyu'] .bm-din, .ekran[data-tema='koyu'] .bm-vakif { background: var(--metin); }
 .bm-kutu:active, .bm-satir:active { background: var(--ana); color: var(--beyaz); }
 .bm-kutu .bm-simge { width: calc(var(--u) * 10); height: calc(var(--u) * 10); margin-bottom: calc(var(--u) * 1.4); color: var(--ana); }
 .bm-kutu:active .bm-simge { color: var(--beyaz); }
@@ -396,3 +396,18 @@ html, body { height: 100%; overflow: hidden; background: var(--siyah); }
 .bm-vaaz .bm-d-baslik.tr { font-size: calc(var(--u) * 4.2); }
 .bm-vaaz .bm-d-baslik.fr { font-size: calc(var(--u) * 3.4); font-weight: 500; margin-top: calc(var(--u) * .5); }
 .bm-vaaz .tarih { font-size: calc(var(--u) * 2.8); line-height: 1.25; margin-top: calc(var(--u) * .6); }
+
+/* 5. TDV · Hayır Hizmetleri (2×2 kartlar, beyaz zeminli karekodlar, tüm yazılar ≥ 28 px) */
+.bm-vakif-not { margin: 0 0 calc(var(--u) * 1.4); }
+.bm-vakiflar { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.bm-vakif { width: 49%; margin-bottom: calc(var(--u) * 1.8); padding: calc(var(--u) * 1.6) calc(var(--u) * 1.8); border: calc(var(--u) * .35) solid var(--ana); border-radius: calc(var(--u) * 1.6); background: var(--yuzey); text-align: center; display: flex; flex-direction: column; align-items: center; }
+.bm-vakif-bas { display: flex; align-items: center; justify-content: center; width: 100%; margin-bottom: calc(var(--u) * 1.2); text-align: left; }
+.bm-vakif-bas .bm-simge { width: calc(var(--u) * 5.4); height: calc(var(--u) * 5.4); margin-right: calc(var(--u) * 1.2); color: var(--ana); }
+.bm-vakif-ad { flex: 1; min-width: 0; }
+.bm-vakif-ad .tr { font-size: calc(var(--u) * 2.95); font-weight: 700; line-height: 1.18; }
+.bm-vakif-ad .fr { font-size: calc(var(--u) * 2.65); line-height: 1.18; margin-top: calc(var(--u) * .2); }
+.bm-vakif-qr { width: calc(var(--u) * 25); height: calc(var(--u) * 25); margin: calc(var(--u) * .4) auto calc(var(--u) * 1.2); }
+.bm-vakif-aciklama { width: 100%; margin-bottom: calc(var(--u) * 1); }
+.bm-vakif-aciklama .tr { font-size: calc(var(--u) * 2.65); font-weight: 600; line-height: 1.22; }
+.bm-vakif-aciklama .fr { font-size: calc(var(--u) * 2.62); line-height: 1.22; margin-top: calc(var(--u) * .35); }
+.bm-vakif-alan { display: inline-block; margin-top: auto; padding: calc(var(--u) * .35) calc(var(--u) * 1.4); border-radius: calc(var(--u) * .8); background: var(--ana); color: var(--beyaz); font-size: calc(var(--u) * 2.65); font-weight: 700; line-height: 1.2; }
