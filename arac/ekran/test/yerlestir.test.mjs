@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { REFERANS_CAMILER, sayfaUret, akisUret, icerikUret, surumHesapla, swUret, yerlestir } from '../yerlestir.mjs';
+import { REFERANS_CAMILER, sayfaUret, akisUret, bilgiUret, icerikUret, surumHesapla, swUret, yerlestir } from '../yerlestir.mjs';
 import { camilerOku } from '../../vakit/camiler.mjs';
 
 const FIKSTUR = fileURLToPath(new URL('./fikstur/dist-ekran/', import.meta.url));
@@ -59,7 +59,7 @@ function agac(kok) {
   return s;
 }
 const sirali = (d) => [...d].sort();
-const dortDosya = (id) => ['index.html', 'sw.js', 'icerik.json', 'akis.json'].map((a) => `c/${id}/${a}`);
+const besDosya = (id) => ['index.html', 'sw.js', 'icerik.json', 'akis.json', 'bilgi.json'].map((a) => `c/${id}/${a}`);
 const MOTOR = ['ekran/ekran.js', 'ekran/ekran.css', 'ekran/butce.json', 'ekran/fonts/a.woff2'];
 
 test('REFERANS_CAMILER yalnız ulucamii-marche', () => {
@@ -172,44 +172,111 @@ test('sayfaUret: şablonun #ekran-veri\'sinde bilinmeyen anahtar Error verir (ye
 
 // ---------------------------------------------------------------- akisUret
 
-test('akisUret: sitenin duyuruları dolu olsa da çıktı boş (Ulu Camii duyurusu sızmaz); ayar siteden', () => {
+test('akisUret: sitenin duyuruları dolu olsa da çıktı boş (Ulu Camii duyurusu sızmaz); ayar ve diniGunler siteden', () => {
   // gerçek derlemenin akışında duyuru yoktur (derleme anında boş yayımlanır); sızıntı sınaması için dolu bir akış kurulur
-  const siteJson = { ...JSON.parse(okuFikstur('akis.json')), duyurular: [{ id: 'sizdi', baslik: 'SIZINTI-ISARETI' }] };
+  const siteJson = {
+    ...JSON.parse(okuFikstur('akis.json')),
+    duyurular: [{ id: 'sizdi', baslik: 'SIZINTI-ISARETI' }],
+    diniGunler: [{ tarih: '2027-01-04', tur: 'kandil', ad: { tr: 'Miraç Kandili', fr: 'Mi‘raj' }, ekstra: 'SIZINTI-ALAN' }],
+  };
   const site = JSON.stringify(siteJson);
   assert.ok(siteJson.duyurular.length > 0, 'sitenin akışında dolu duyuru olmalı');
   const cikti = akisUret(site, null);
   const j = JSON.parse(cikti);
   assert.deepEqual(j.duyurular, []);
   assert.deepEqual(j.ayar, siteJson.ayar);
+  assert.deepEqual(j.diniGunler, [{ tarih: '2027-01-04', tur: 'kandil', ad: { tr: 'Miraç Kandili', fr: 'Mi‘raj' } }]);
   assert.ok(!cikti.includes('SIZINTI-ISARETI'));
+  assert.ok(!cikti.includes('SIZINTI-ALAN'));
 });
 
-test('akisUret: ayar eskisiyle aynıysa eski metin bayt bayt döner (derleme anı değişse de)', () => {
+test('akisUret: ayar ve diniGunler eskisiyle aynıysa eski metin bayt bayt döner (derleme anı değişse de)', () => {
   const site = okuFikstur('akis.json');
-  const eski = JSON.stringify({ derleme: '2026-01-01T00:00:00.000Z', ayar: JSON.parse(site).ayar, duyurular: [] }, null, 1);
+  const siteJson = JSON.parse(site);
+  const eski = JSON.stringify({ derleme: '2026-01-01T00:00:00.000Z', ayar: siteJson.ayar, duyurular: [], diniGunler: siteJson.diniGunler }, null, 1);
   assert.equal(akisUret(site, eski), eski);
 });
 
-test('akisUret: ayar değişmişse, eski yoksa/bozuksa ya da eskide duyuru varsa yeni metin (boş duyurulu)', () => {
+test('akisUret: ayar ya da diniGunler değişmişse, eski yoksa/bozuksa ya da eskide duyuru varsa yeni metin (boş duyurulu)', () => {
   const site = okuFikstur('akis.json');
-  const ayar = JSON.parse(site).ayar;
-  const degisik = JSON.stringify({ derleme: 'x', ayar: { ...ayar, turHedefSn: 999 }, duyurular: [] });
-  for (const eski of [degisik, null, '{bozuk', JSON.stringify({ derleme: 'x', ayar, duyurular: [{ id: 'sizdi' }] })]) {
+  const { ayar, diniGunler } = JSON.parse(site);
+  const degisik = JSON.stringify({ derleme: 'x', ayar: { ...ayar, turHedefSn: 999 }, duyurular: [], diniGunler });
+  const gunDegisik = JSON.stringify({ derleme: 'x', ayar, duyurular: [], diniGunler: [] });
+  for (const eski of [degisik, gunDegisik, null, '{bozuk', JSON.stringify({ derleme: 'x', ayar, duyurular: [{ id: 'sizdi' }], diniGunler })]) {
     const cikti = akisUret(site, eski);
     assert.notEqual(cikti, eski);
     const j = JSON.parse(cikti);
     assert.deepEqual(j.ayar, ayar);
     assert.deepEqual(j.duyurular, []);
+    assert.deepEqual(j.diniGunler, diniGunler);
   }
 });
 
-test('akisUret: bozuk ya da eksik site akışı Error verir', () => {
+test('akisUret: bozuk ya da eksik site akışı (veya bozuk diniGunler) Error verir', () => {
   const ayar = JSON.parse(okuFikstur('akis.json')).ayar;
   assert.throws(() => akisUret('{bozuk', null), /akis\.json/);
   assert.throws(() => akisUret(JSON.stringify({ ayar: {}, duyurular: [] }), null), /ayar\.slayt/);
   assert.throws(() => akisUret(JSON.stringify({ duyurular: [] }), null), /ayar\.slayt/);
   assert.throws(() => akisUret(JSON.stringify({ ayar }), null), /duyurular/);
+  assert.throws(() => akisUret(JSON.stringify({ ayar, duyurular: [], diniGunler: 'x' }), null), /diniGunler/);
+  assert.throws(() => akisUret(JSON.stringify({ ayar, duyurular: [], diniGunler: [{ tarih: 'bozuk', tur: 'kandil', ad: { tr: 'a', fr: 'b' } }] }), null), /tarih/);
   assert.throws(() => akisUret('[]', null), /akis\.json/);
+});
+
+// ---------------------------------------------------------------- bilgiUret
+
+test('bilgiUret: Ulu Camii iletisim/bagis/karekodlar/vaaz alanlarını sıfırlar, yalnız diniGunler korunur', () => {
+  const site = okuFikstur('bilgi.json');
+  const siteJson = JSON.parse(site);
+  const cikti = bilgiUret(site, null);
+  const j = JSON.parse(cikti);
+  assert.equal(j.iletisim, null);
+  assert.equal(j.bagis, null);
+  assert.deepEqual(j.karekodlar, []);
+  assert.equal(j.vaaz, null);
+  assert.deepEqual(j.diniGunler, siteJson.diniGunler);
+  for (const yasak of ['SIZINTI-ADRES', 'SIZINTI-VAAZ', 'SIZINTIBIC', 'BE00', 'ulucamii.be', 'Ulu Camii', '000 00 00']) {
+    assert.ok(!cikti.includes(yasak), `sızmamalı: ${yasak}`);
+  }
+});
+
+test('bilgiUret: diniGunler eskisiyle aynı ve cami alanları sıfırsa eski metin bayt bayt döner (derleme anı değişse de)', () => {
+  const site = okuFikstur('bilgi.json');
+  const { diniGunler } = JSON.parse(site);
+  const eski = JSON.stringify({ derleme: '2026-01-01T00:00:00.000Z', iletisim: null, bagis: null, karekodlar: [], vaaz: null, diniGunler }, null, 1);
+  assert.equal(bilgiUret(site, eski), eski);
+});
+
+test('bilgiUret: diniGunler değişmişse, eski yoksa/bozuksa ya da eskide sızıntı alanı varsa yeniden üretilir', () => {
+  const site = okuFikstur('bilgi.json');
+  const { diniGunler } = JSON.parse(site);
+  const bozukEskiler = [
+    null,
+    '{bozuk',
+    JSON.stringify({ iletisim: { site: 'x' }, bagis: null, karekodlar: [], vaaz: null, diniGunler }),
+    JSON.stringify({ iletisim: null, bagis: { iban: 'x' }, karekodlar: [], vaaz: null, diniGunler }),
+    JSON.stringify({ iletisim: null, bagis: null, karekodlar: [{ id: 'x' }], vaaz: null, diniGunler }),
+    JSON.stringify({ iletisim: null, bagis: null, karekodlar: [], vaaz: { baslik: { tr: 'x' } }, diniGunler }),
+    JSON.stringify({ iletisim: null, bagis: null, karekodlar: [], vaaz: null, diniGunler: [] }),
+  ];
+  for (const eski of bozukEskiler) {
+    const cikti = bilgiUret(site, eski);
+    assert.notEqual(cikti, eski);
+    const j = JSON.parse(cikti);
+    assert.equal(j.iletisim, null);
+    assert.equal(j.bagis, null);
+    assert.deepEqual(j.karekodlar, []);
+    assert.equal(j.vaaz, null);
+    assert.deepEqual(j.diniGunler, diniGunler);
+  }
+});
+
+test('bilgiUret: bozuk JSON veya eksik/geçersiz diniGunler Error verir', () => {
+  assert.throws(() => bilgiUret('{bozuk', null), /bilgi\.json/);
+  assert.throws(() => bilgiUret('[]', null), /bilgi\.json/);
+  assert.throws(() => bilgiUret(JSON.stringify({}), null), /diniGunler/);
+  assert.throws(() => bilgiUret(JSON.stringify({ diniGunler: [{ tarih: '2027-01-04', tur: 'kandil', ad: { tr: 'a', fr: 'b' } }] }), null), /hicri/);
+  assert.throws(() => bilgiUret(JSON.stringify({ diniGunler: [{ tarih: '2027-01-04', hicri: '1', tur: 'bilinmeyen', ad: { tr: 'a', fr: 'b' } }] }), null), /tur/);
 });
 
 // ---------------------------------------------------------------- icerikUret
@@ -266,7 +333,7 @@ test('surumHesapla: 16 hex, siteninkiyle aynı kural (bilinen vektör), sıradan
 
 // ---------------------------------------------------------------- yerlestir
 
-test('yerlestir: referans cami yazılmaz, platform camileri dört dosya alır, kök dosyalar bayt bayt aynı; ikinci koşuda yazılan boş', async () => {
+test('yerlestir: referans cami yazılmaz, platform camileri beş dosya alır, kök dosyalar bayt bayt aynı; ikinci koşuda yazılan boş', async () => {
   const paket = paketKopyala();
   // paketle gelen Ulu Camii vakitleri hiçbir yere kopyalanmamalı
   writeFileSync(join(paket, 'vakitler.json'), JSON.stringify({ ilce: '11890', kaynakTuru: 'diyanet', gunler: [{ tarih: '2026-10-27' }] }));
@@ -284,13 +351,14 @@ test('yerlestir: referans cami yazılmaz, platform camileri dört dosya alır, k
   for (const y of ['camiler.json', 'index.html', 'camipano/releases/x.apk', 'c/deneme-a/vakitler.json']) assert.equal(sonra[y], once[y], y);
   // yeni dosyalar tam olarak beklenen küme
   const yeni = Object.keys(sonra).filter((y) => !(y in once) && !y.endsWith('/'));
-  const beklenen = [...MOTOR, ...dortDosya('deneme-a'), ...dortDosya('deneme-b')];
+  const beklenen = [...MOTOR, ...besDosya('deneme-a'), ...besDosya('deneme-b')];
   assert.deepEqual(sirali(yeni), sirali([...beklenen, 'c/.ekran-yazilan']));
   assert.deepEqual(sirali(s1.yazilan), sirali(beklenen));
   assert.deepEqual(s1.silinen, []);
   assert.deepEqual(s1.atlanan, ['ulucamii-marche']);
   assert.ok(!existsSync(join(kok, 'c', 'ulucamii-marche')));
   assert.ok(!existsSync(join(kok, 'ekran', 'vakitler.json')));
+  assert.ok(!existsSync(join(kok, 'ekran', 'bilgi.json')));
   assert.ok(!existsSync(join(kok, 'c', 'deneme-b', 'vakitler.json')));
   // motor dosyaları pakettekiyle bayt bayt aynı
   for (const d of ['ekran.js', 'ekran.css', 'butce.json', 'fonts/a.woff2']) {
@@ -312,8 +380,20 @@ test('yerlestir: referans cami yazılmaz, platform camileri dört dosya alır, k
   for (const y of beklenen.filter((x) => x.startsWith('c/'))) {
     const m = readFileSync(join(kok, y), 'utf8');
     assert.ok(!m.includes('SIZINTI-ISARETI'), y);
+    assert.ok(!m.includes('SIZINTI-ADRES'), y);
+    assert.ok(!m.includes('SIZINTI-VAAZ'), y);
+    assert.ok(!m.includes('SIZINTIBIC'), y);
+    assert.ok(!m.includes('ulucamii.be'), y);
     assert.ok(!m.includes('11890'), y);
     if (y.endsWith('/akis.json')) assert.deepEqual(JSON.parse(m).duyurular, [], y);
+    if (y.endsWith('/bilgi.json')) {
+      const b = JSON.parse(m);
+      assert.equal(b.iletisim, null, y);
+      assert.equal(b.bagis, null, y);
+      assert.deepEqual(b.karekodlar, [], y);
+      assert.equal(b.vaaz, null, y);
+      assert.ok(b.diniGunler.length > 0, y);
+    }
   }
   // değişen yolların listesi
   const liste = readFileSync(join(kok, 'c', '.ekran-yazilan'), 'utf8');
@@ -342,7 +422,15 @@ test('yerlestir: sitenin yalnız derleme anı değişince (akış, içerik) hiç
   const icerik = JSON.parse(readFileSync(join(paket, 'icerik.json'), 'utf8'));
   icerik.derleme = '2027-01-01T00:00:00.000Z';
   writeFileSync(join(paket, 'icerik.json'), JSON.stringify(icerik));
+  const bilgi = JSON.parse(readFileSync(join(paket, 'bilgi.json'), 'utf8'));
+  bilgi.derleme = '2027-01-01T00:00:00.000Z';
+  writeFileSync(join(paket, 'bilgi.json'), JSON.stringify(bilgi));
   assert.deepEqual((await yerlestir({ paket, kok, camiler })).yazilan, []);
+
+  // bilgi.json dinî günleri değişir: yalnız iki bilgi.json
+  bilgi.diniGunler = bilgi.diniGunler.slice(0, 1);
+  writeFileSync(join(paket, 'bilgi.json'), JSON.stringify(bilgi));
+  assert.deepEqual(sirali((await yerlestir({ paket, kok, camiler })).yazilan), sirali(['c/deneme-a/bilgi.json', 'c/deneme-b/bilgi.json']));
 
   // akış ayarı değişir: yalnız iki akis.json
   akis.ayar.turHedefSn = 999;
@@ -414,6 +502,9 @@ test('yerlestir: düşmanca cami adı yerleştirilen sayfayı bozmaz', async () 
 const BOZUK_PAKETLER = [
   ['icerik.json yok', (p) => rmSync(join(p, 'icerik.json'))],
   ['akis.json yok', (p) => rmSync(join(p, 'akis.json'))],
+  ['bilgi.json yok', (p) => rmSync(join(p, 'bilgi.json'))],
+  ['bilgi.json bozuk', (p) => writeFileSync(join(p, 'bilgi.json'), '{bozuk')],
+  ['bilgi.json diniGunler yok', (p) => writeFileSync(join(p, 'bilgi.json'), JSON.stringify({ derleme: 'x' }))],
   ['ekran.js yok', (p) => rmSync(join(p, 'ekran.js'))],
   ['ekran.css yok', (p) => rmSync(join(p, 'ekran.css'))],
   ['butce.json yok', (p) => rmSync(join(p, 'butce.json'))],
@@ -475,6 +566,7 @@ const BOZUK_SABLONLAR = [
   ['akis.json ayar.slayt yok', (p) => writeFileSync(join(p, 'akis.json'), JSON.stringify({ derleme: 'x', ayar: {}, duyurular: [] }))],
   ['akis.json duyurular dizi değil', (p) => writeFileSync(join(p, 'akis.json'), JSON.stringify({ derleme: 'x', ayar: { slayt: {} }, duyurular: 1 }))],
   ['icerik.json ayetler dizi değil', (p) => writeFileSync(join(p, 'icerik.json'), JSON.stringify({ derleme: 'x', ayetler: {}, hadisler: [] }))],
+  ['bilgi.json diniGunler dizi değil', (p) => writeFileSync(join(p, 'bilgi.json'), JSON.stringify({ derleme: 'x', diniGunler: {} }))],
 ];
 const LISTELER = [['yalnız referans cami', () => [REFERANS]], ['boş cami listesi', () => []]];
 for (const [ad, boz] of BOZUK_SABLONLAR) {
@@ -533,7 +625,7 @@ test('CLI: başarıda 0 çıkar ve yerleştirir', () => {
   const kok = kokKur();
   const r = calistir('--paket', paket, '--kok', kok);
   assert.equal(r.status, 0, r.stderr);
-  for (const y of [...MOTOR, ...dortDosya('deneme-a'), ...dortDosya('deneme-b')]) assert.ok(existsSync(join(kok, y)), y);
+  for (const y of [...MOTOR, ...besDosya('deneme-a'), ...besDosya('deneme-b')]) assert.ok(existsSync(join(kok, y)), y);
   assert.ok(!existsSync(join(kok, 'c', 'ulucamii-marche')));
   const r2 = calistir('--paket', paket, '--kok', kok);
   assert.equal(r2.status, 0, r2.stderr);

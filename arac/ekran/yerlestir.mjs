@@ -2,8 +2,9 @@
 // Akış: paket, şablonlar (cami listesinden bağımsız) ve cami listesi doğrulanır, her şey bellekte üretilir, yol çatışmaları
 // denetlenir, SONRA yazılır (bozuk girdide kök hiç değişmez).
 // Yazdığı yerler yalnız: ekran/{ekran.js,ekran.css,butce.json,fonts/*} ve her (referans olmayan) cami için
-// c/<camiId>/{index.html,sw.js,icerik.json,akis.json}. Paketin vakitler.json'u KOPYALANMAZ (Ulu Camii'nindir).
-// Ulu Camii verisi cami sayfalarına sızmaz: duyurular boşaltılır, sayfa kimliği caminin kendisinden gelir.
+// c/<camiId>/{index.html,sw.js,icerik.json,akis.json,bilgi.json}. Paketin vakitler.json'u KOPYALANMAZ (Ulu Camii'nindir).
+// Ulu Camii verisi cami sayfalarına sızmaz: duyurular boşaltılır, bilgi.json'dan yalnız camiden bağımsız dinî günler
+// alınır (IBAN, iletişim, karekod, vaaz atılır), sayfa kimliği caminin kendisinden gelir.
 //
 // CLI: node arac/ekran/yerlestir.mjs --paket <dizin> [--kok <dizin = .>]
 import { createHash } from 'node:crypto';
@@ -93,20 +94,85 @@ export function sayfaUret(indexHtml, cami) {
 
 // ------------------------------------------------------------------ veri akışları
 
-/** Sitenin akis.json'undan caminin akışı: `ayar` siteden, `duyurular` HER ZAMAN boş (Ulu Camii duyurusu sızmaz).
- *  Eski dosyanın ayarı aynı ve duyurusu boşsa eski metin aynen döner (derleme anı yüzünden depo şişmesin). */
+const DINI_TURLER = new Set(['kandil', 'bayram', 'gun']);
+const TARIH_ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Beyaz listeyle dinî gün girdisini doğrular ve yalnız izinli alanları kopyalar (Ulu Camii'ye özgü alan sızamaz). */
+function diniGunleriTemizle(liste, ad, { hicriZorunlu = false } = {}) {
+  if (!Array.isArray(liste)) throw new Error(`${ad}: diniGunler dizi olmalı`);
+  return liste.map((d, i) => {
+    if (!nesne(d)) throw new Error(`${ad}: diniGunler[${i}] nesne olmalı`);
+    if (typeof d.tarih !== 'string' || !TARIH_ISO.test(d.tarih)) throw new Error(`${ad}: diniGunler[${i}].tarih geçersiz`);
+    if (d.bitis !== undefined && (typeof d.bitis !== 'string' || !TARIH_ISO.test(d.bitis))) throw new Error(`${ad}: diniGunler[${i}].bitis geçersiz`);
+    if (!DINI_TURLER.has(d.tur)) throw new Error(`${ad}: diniGunler[${i}].tur geçersiz`);
+    if (!nesne(d.ad) || typeof d.ad.tr !== 'string' || typeof d.ad.fr !== 'string') throw new Error(`${ad}: diniGunler[${i}].ad geçersiz`);
+    if (hicriZorunlu && (typeof d.hicri !== 'string' || d.hicri === '')) throw new Error(`${ad}: diniGunler[${i}].hicri geçersiz`);
+    if (d.hicri !== undefined && typeof d.hicri !== 'string') throw new Error(`${ad}: diniGunler[${i}].hicri metin olmalı`);
+    const o = { tarih: d.tarih };
+    if (d.bitis !== undefined) o.bitis = d.bitis;
+    if (d.hicri !== undefined) o.hicri = d.hicri;
+    o.tur = d.tur;
+    o.ad = { tr: d.ad.tr, fr: d.ad.fr };
+    return o;
+  });
+}
+
+/** Sitenin akis.json'undan caminin akışı: `ayar` ve varsa `diniGunler` siteden, `duyurular` HER ZAMAN boş (Ulu Camii
+ *  duyurusu sızmaz). Eski dosyanın ayarı + dinî günleri aynı ve duyurusu boşsa eski metin aynen döner. */
 export function akisUret(siteAkis, eski) {
   const site = jsonOku(siteAkis, 'akis.json');
   if (!nesne(site)) throw new Error('akis.json: nesne bekleniyor');
   if (!nesne(site.ayar) || !nesne(site.ayar.slayt)) throw new Error('akis.json: ayar.slayt yok');
   if (!Array.isArray(site.duyurular)) throw new Error('akis.json: duyurular dizi olmalı');
+  const diniGunler = site.diniGunler === undefined ? undefined : diniGunleriTemizle(site.diniGunler, 'akis.json');
   if (typeof eski === 'string') {
     try {
       const e = JSON.parse(eski);
-      if (nesne(e) && Array.isArray(e.duyurular) && e.duyurular.length === 0 && isDeepStrictEqual(e.ayar, site.ayar)) return eski;
+      if (
+        nesne(e)
+        && Array.isArray(e.duyurular)
+        && e.duyurular.length === 0
+        && isDeepStrictEqual(e.ayar, site.ayar)
+        && isDeepStrictEqual(e.diniGunler, diniGunler)
+      ) return eski;
     } catch { /* bozuk eski dosya: yeniden üretilir */ }
   }
-  return JSON.stringify({ ...(typeof site.derleme === 'string' ? { derleme: site.derleme } : {}), ayar: site.ayar, duyurular: [] });
+  return JSON.stringify({
+    ...(typeof site.derleme === 'string' ? { derleme: site.derleme } : {}),
+    ayar: site.ayar,
+    duyurular: [],
+    ...(diniGunler !== undefined ? { diniGunler } : {}),
+  });
+}
+
+/** Sitenin bilgi.json'undan platform camisi bilgi akışı: camiden bağımsız `diniGunler` korunur, Ulu Camii'ye özgü bütün
+ *  alanlar (`iletisim`, `bagis`/IBAN, `karekodlar`, `vaaz`) açıkça sıfırlanır. Dinî günler değişmediyse eski metin korunur. */
+export function bilgiUret(siteBilgi, eski) {
+  const site = jsonOku(siteBilgi, 'bilgi.json');
+  if (!nesne(site)) throw new Error('bilgi.json: nesne bekleniyor');
+  const diniGunler = diniGunleriTemizle(site.diniGunler, 'bilgi.json', { hicriZorunlu: true });
+  if (typeof eski === 'string') {
+    try {
+      const e = JSON.parse(eski);
+      if (
+        nesne(e)
+        && e.iletisim === null
+        && e.bagis === null
+        && Array.isArray(e.karekodlar)
+        && e.karekodlar.length === 0
+        && e.vaaz === null
+        && isDeepStrictEqual(e.diniGunler, diniGunler)
+      ) return eski;
+    } catch { /* bozuk eski dosya: yeniden üretilir */ }
+  }
+  return JSON.stringify({
+    ...(typeof site.derleme === 'string' ? { derleme: site.derleme } : {}),
+    iletisim: null,
+    bagis: null,
+    karekodlar: [],
+    vaaz: null,
+    diniGunler,
+  });
 }
 
 /** Sitenin icerik.json'u: `derleme` dışında eskisiyle aynıysa eski metin aynen (150 KB × cami şişmesin), yoksa site metni. */
@@ -176,6 +242,7 @@ function paketOku(paket) {
     sw: dosya('sw.js').toString('utf8'),
     akis: dosya('akis.json').toString('utf8'),
     icerik: dosya('icerik.json').toString('utf8'),
+    bilgi: dosya('bilgi.json').toString('utf8'),
     butce,
     fontlar,
   };
@@ -213,6 +280,7 @@ export async function yerlestir({ paket, kok, camiler }) {
   sayfaUret(p.index, SINAMA_CAMISI);
   akisUret(p.akis, null);
   icerikUret(p.icerik, null);
+  bilgiUret(p.bilgi, null);
 
   /** hedef yol → bayt (yalnız izin verilen yerler) */
   const hedefler = new Map([
@@ -241,6 +309,7 @@ export async function yerlestir({ paket, kok, camiler }) {
     hedefler.set(`${dizin}/sw.js`, Buffer.from(swUret(p.sw, surum), 'utf8'));
     hedefler.set(`${dizin}/icerik.json`, Buffer.from(icerikUret(p.icerik, eskiOku('icerik.json')), 'utf8'));
     hedefler.set(`${dizin}/akis.json`, Buffer.from(akisUret(p.akis, eskiOku('akis.json')), 'utf8'));
+    hedefler.set(`${dizin}/bilgi.json`, Buffer.from(bilgiUret(p.bilgi, eskiOku('bilgi.json')), 'utf8'));
   }
 
   // Değişenler (bayt farkı); eski yazı tiplerinden paketle gelmeyenler silinecek.
